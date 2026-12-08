@@ -1,1 +1,2363 @@
-index.html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Agenda Pazigram" />
+  <title>Minha Agenda & Checklist — Pazigram</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f3f5f8;
+      color: #1e293b;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.16s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- CABEÇALHO SUPERIOR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="bg-[#1B365D] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- Identidade -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <polyline points="9 16 11 18 15 14"></polyline>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">
+            Minha Agenda & Checklist
+          </h1>
+          <p class="text-[11px] text-sky-200/80 truncate" id="headerTodayText">
+            Pazigram • Carregando...
+          </p>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas no Topo -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Indicador de Sincronização -->
+        <div
+          id="syncStatusBadge"
+          class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/10 text-[11px] font-medium text-sky-100"
+          title="Sincronização automática entre dispositivos"
+        >
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="syncStatusText">Conectando...</span>
+        </div>
+
+        <!-- Botão 1-Clique: Link Direto -->
+        <button
+          type="button"
+          id="btnQuickCopyDirectLink"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/30 text-xs font-semibold text-sky-100 transition cursor-pointer"
+          title="Copia o link direto com sua chave para abrir no Tablet ou Celular"
+        >
+          <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span class="hidden sm:inline">Link Direto</span>
+        </button>
+
+        <!-- Botão Chave Pessoal -->
+        <button
+          type="button"
+          id="btnAccountModal"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition cursor-pointer"
+          title="Configurar acesso no computador, tablet ou celular"
+        >
+          <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+          </svg>
+          <span class="hidden md:inline">Aparelhos</span>
+        </button>
+
+        <!-- Botão WhatsApp -->
+        <button
+          type="button"
+          id="btnCopyWhatsapp"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
+          title="Copiar resumo do dia para WhatsApp"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="hidden sm:inline">WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL                                                    -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- 4 Cartões de Resumo Rápido (Clique pula direto para a aba) -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <button
+        type="button"
+        data-jump-tab="daily"
+        class="summary-card text-left bg-white hover:border-[#1B365D]/40 rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs transition cursor-pointer"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Diário</span>
+          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+        </div>
+        <p class="text-lg sm:text-xl font-bold text-slate-900 mt-1" id="statDailyText">0/6</p>
+        <p class="text-[11px] text-slate-500 truncate">feitos hoje</p>
+      </button>
+
+      <button
+        type="button"
+        data-jump-tab="daytoday"
+        class="summary-card text-left bg-white hover:border-[#1B365D]/40 rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs transition cursor-pointer"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dia a Dia</span>
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+        </div>
+        <p class="text-lg sm:text-xl font-bold text-slate-900 mt-1" id="statDtdText">0</p>
+        <p class="text-[11px] text-slate-500 truncate">pendências ativas</p>
+      </button>
+
+      <button
+        type="button"
+        data-jump-tab="claim"
+        class="summary-card text-left bg-white hover:border-[#1B365D]/40 rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs transition cursor-pointer"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">CLAIM</span>
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        </div>
+        <p class="text-lg sm:text-xl font-bold text-slate-900 mt-1" id="statClaimText">0</p>
+        <p class="text-[11px] text-slate-500 truncate">em acompanhamento</p>
+      </button>
+
+      <button
+        type="button"
+        data-jump-tab="sinistro"
+        class="summary-card text-left bg-white hover:border-[#1B365D]/40 rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs transition cursor-pointer"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sinistro</span>
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+        </div>
+        <p class="text-lg sm:text-xl font-bold text-slate-900 mt-1" id="statSinistroText">0</p>
+        <p class="text-[11px] text-slate-500 truncate">em aberto</p>
+      </button>
+    </section>
+
+    <!-- Barra de Navegação entre Abas + Busca -->
+    <section class="bg-white rounded-2xl shadow-2xs border border-slate-200/90 p-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist">
+        <button
+          type="button"
+          data-tab="overview"
+          class="nav-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <span>Tudo (Frente)</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="daily"
+          class="nav-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <span>Diário</span>
+          <span id="badge-daily" class="text-[11px] px-2 py-0.5 rounded-full font-bold">0/6</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="daytoday"
+          class="nav-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <span>Dia a Dia</span>
+          <span id="badge-daytoday" class="text-[11px] px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="claim"
+          class="nav-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <span>CLAIM</span>
+          <span id="badge-claim" class="text-[11px] px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="sinistro"
+          class="nav-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <span>Sinistro</span>
+          <span id="badge-sinistro" class="text-[11px] px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="resolved"
+          class="nav-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <span>Resolvidos</span>
+          <span id="badge-resolved" class="text-[11px] px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+      </nav>
+
+      <!-- Busca Rápida -->
+      <div class="relative w-full md:w-56 shrink-0">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          id="globalSearchInput"
+          placeholder="Buscar..."
+          class="w-full rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-[#1B365D] outline-none transition"
+        />
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 1: DIÁRIO                                                       -->
+    <!-- =================================================================== -->
+    <section id="view-daily" class="tab-view space-y-4 fade-in">
+      <div class="bg-white rounded-3xl shadow-2xs border border-slate-200/90 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Rotina Diária</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Itens fixos de checagem diária. Renovam automaticamente na manhã seguinte.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="btnResetDailyChecks"
+            class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            Limpar Marcações de Hoje
+          </button>
+        </div>
+
+        <!-- Barra de Progresso -->
+        <div class="mt-4 mb-5">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-slate-700" id="dailyProgressLabel">0 de 6 feitos hoje</span>
+            <span class="font-bold text-[#1B365D]" id="dailyProgressPercent">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="dailyProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Lista de Itens Fixos Diários -->
+        <div id="dailyListContainer" class="space-y-2.5"></div>
+
+        <!-- Adicionar Novo Item Fixo Diário -->
+        <form id="addDailyItemForm" class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
+          <input
+            type="text"
+            id="newDailyItemInput"
+            placeholder="+ Adicionar outro item fixo no Diário..."
+            class="flex-1 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1B365D] outline-none transition"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-2xl bg-[#1B365D] hover:bg-[#244678] text-white text-sm font-semibold transition cursor-pointer shrink-0"
+          >
+            Incluir
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 2: DIA A DIA (PENDÊNCIAS DA AGENDA)                             -->
+    <!-- =================================================================== -->
+    <section id="view-daytoday" class="tab-view hidden space-y-4 fade-in">
+      <!-- Barra de Data e Filtro -->
+      <div class="bg-white rounded-3xl shadow-2xs border border-slate-200/90 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" id="btnPrevDay" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer" title="Dia anterior">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" id="btnToday" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 cursor-pointer">
+              Hoje
+            </button>
+            <button type="button" id="btnTomorrow" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+              Amanhã
+            </button>
+            <button type="button" id="btnNextDay" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer" title="Próximo dia">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <input
+              type="date"
+              id="datePickerInput"
+              class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#1B365D]"
+            />
+          </div>
+
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-2xl self-start sm:self-auto">
+            <button type="button" id="btnModeSelectedDay" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
+              Do Dia
+            </button>
+            <button type="button" id="btnModeAllOpen" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
+              Todas em Aberto
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900" id="dtdHeaderTitle">Hoje</h2>
+            <p class="text-xs text-slate-500" id="dtdHeaderSubtitle">
+              Use "Feito hoje" para registrar avanço sem tirar da lista. Só some ao clicar em "Resolvido".
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inclusão Rápida -->
+      <div class="bg-white rounded-3xl shadow-2xs border border-slate-200/90 p-4 sm:p-5">
+        <form id="addDtdForm" class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              id="dtdTitleInput"
+              placeholder="O que precisa resolver? Digite e aperte Enter..."
+              required
+              class="flex-1 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#1B365D] outline-none transition"
+            />
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="btnToggleDtdExtras"
+                class="px-3.5 py-3 rounded-2xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 transition cursor-pointer shrink-0"
+              >
+                + Detalhes
+              </button>
+              <button
+                type="submit"
+                class="flex-1 sm:flex-none px-5 py-3 rounded-2xl bg-[#1B365D] hover:bg-[#244678] text-white text-sm font-semibold shadow-xs transition cursor-pointer shrink-0"
+              >
+                + Incluir
+              </button>
+            </div>
+          </div>
+
+          <!-- Campos Opcionais Recolhidos -->
+          <div id="dtdExtrasRow" class="hidden pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Horário (opcional)</label>
+              <input
+                type="time"
+                id="dtdTimeInput"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Prioridade</label>
+              <select
+                id="dtdPrioritySelect"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
+              >
+                <option value="normal">Normal</option>
+                <option value="alta">Alta / Urgente</option>
+              </select>
+            </div>
+            <div class="sm:col-span-6">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Observação / Contato</label>
+              <input
+                type="text"
+                id="dtdNotesInput"
+                placeholder="Ex: Cliente, container, valor..."
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
+              />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de Pendências do Dia a Dia -->
+      <div id="dtdListContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 3: CLAIM                                                        -->
+    <!-- =================================================================== -->
+    <section id="view-claim" class="tab-view hidden space-y-4 fade-in">
+      <div class="bg-white rounded-3xl shadow-2xs border border-slate-200/90 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-1">
+              Reclamações & Avarias
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Acompanhamento de CLAIM</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Registre cada andamento na linha do tempo. Só sai daqui ao clicar em "Resolvido".
+            </p>
+          </div>
+          <button
+            type="button"
+            id="btnToggleClaimForm"
+            class="self-start sm:self-auto px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+          >
+            + Nova Claim
+          </button>
+        </div>
+
+        <!-- Formulário Recolhível -->
+        <form id="addClaimForm" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-7">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cliente / Container / Processo *</label>
+              <input
+                type="text"
+                id="claimRefInput"
+                placeholder="Ex: Claim #01 — Cliente ABC / MSCU1234567"
+                required
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1B365D]"
+              />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status / Etapa Atual</label>
+              <input
+                type="text"
+                id="claimStatusInput"
+                placeholder="Ex: Aguardando fotos / Em negociação"
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1B365D]"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Descrição Inicial</label>
+            <textarea
+              id="claimDescInput"
+              rows="2"
+              placeholder="Detalhes das chapas, cavalete, valor ou observações..."
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2 text-sm text-slate-800 outline-none focus:border-[#1B365D] resize-none"
+            ></textarea>
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="btnCancelClaimForm" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+              Salvar Claim
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="claimListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 4: SINISTRO                                                     -->
+    <!-- =================================================================== -->
+    <section id="view-sinistro" class="tab-view hidden space-y-4 fade-in">
+      <div class="bg-white rounded-3xl shadow-2xs border border-slate-200/90 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 text-[11px] font-bold uppercase tracking-wider mb-1">
+              Seguro & Ocorrências
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Controle de Sinistro</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Acompanhe vistoria, seguradora e cobranças diárias até encerrar o sinistro.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="btnToggleSinistroForm"
+            class="self-start sm:self-auto px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+          >
+            + Novo Sinistro
+          </button>
+        </div>
+
+        <!-- Formulário Recolhível -->
+        <form id="addSinistroForm" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-7">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Apólice / Container / Processo *</label>
+              <input
+                type="text"
+                id="sinistroRefInput"
+                placeholder="Ex: Sinistro — Container TCLU9876543 / Cliente XYZ"
+                required
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1B365D]"
+              />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Seguradora / Etapa</label>
+              <input
+                type="text"
+                id="sinistroStatusInput"
+                placeholder="Ex: Vistoria agendada / Documentação enviada"
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1B365D]"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Detalhes da Ocorrência</label>
+            <textarea
+              id="sinistroDescInput"
+              rows="2"
+              placeholder="Laudo, reguladora, documentos pendentes ou valores..."
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2 text-sm text-slate-800 outline-none focus:border-[#1B365D] resize-none"
+            ></textarea>
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="btnCancelSinistroForm" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+              Salvar Sinistro
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="sinistroListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 5: RESOLVIDOS                                                   -->
+    <!-- =================================================================== -->
+    <section id="view-resolved" class="tab-view hidden space-y-4 fade-in">
+      <div class="bg-white rounded-3xl shadow-2xs border border-slate-200/90 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Histórico de Resolvidos</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Itens concluídos em definitivo. Caso precise retomar algum assunto, clique em "Reabrir".
+            </p>
+          </div>
+          <button
+            type="button"
+            id="btnClearResolved"
+            class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+          >
+            Limpar Histórico
+          </button>
+        </div>
+      </div>
+
+      <div id="resolvedListContainer" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: EDITAR ITEM                                                    -->
+  <!-- ===================================================================== -->
+  <div id="editItemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900" id="editModalHeading">Editar Registro</h3>
+        <button type="button" id="closeEditModalBtn" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="editItemForm" class="mt-4 space-y-3.5">
+        <input type="hidden" id="editItemId" />
+        <input type="hidden" id="editItemType" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="editTitleLabel">Título</label>
+          <input
+            type="text"
+            id="editItemTitle"
+            required
+            class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1B365D]"
+          />
+        </div>
+
+        <div id="editDtdExtraFields" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
+            <input
+              type="date"
+              id="editItemDate"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Horário</label>
+            <input
+              type="time"
+              id="editItemTime"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Prioridade</label>
+            <select
+              id="editItemPriority"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
+            >
+              <option value="normal">Normal</option>
+              <option value="alta">Alta / Urgente</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="editCaseExtraFields" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Status / Etapa</label>
+          <input
+            type="text"
+            id="editCaseStatus"
+            class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[#1B365D]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Observações</label>
+          <textarea
+            id="editItemNotes"
+            rows="3"
+            class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-sm text-slate-800 outline-none focus:border-[#1B365D] resize-none"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" id="cancelEditBtn" class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl text-xs font-semibold bg-[#1B365D] hover:bg-[#244678] text-white cursor-pointer">
+            Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ACESSO MULTI-DISPOSITIVO & CHAVE PRIVADA                       -->
+  <!-- ===================================================================== -->
+  <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Sincronização entre Aparelhos</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Acesse sua agenda no Computador, Galaxy Tab S10 FE e Galaxy S26 Ultra com os mesmos dados ao vivo.
+          </p>
+        </div>
+        <button type="button" id="closeAccountModalBtn" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sua Chave Pessoal -->
+      <div class="mt-4 p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#1B365D]">Sua Chave Pessoal Privada</span>
+          <span id="cloudAccountStatusTag" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Ativa</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            id="currentVaultKeyInput"
+            readonly
+            class="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 outline-none select-all"
+          />
+          <button
+            type="button"
+            id="btnCopyVaultKey"
+            class="shrink-0 px-3.5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#244678] text-white text-xs font-semibold transition cursor-pointer"
+          >
+            Copiar Chave
+          </button>
+        </div>
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            id="btnCopyFullLinkModal"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>Copiar Link Direto</span>
+          </button>
+          <span class="text-[11px] text-slate-500">No Chrome Android: Menu ⋮ &gt; Adicionar à tela inicial</span>
+        </div>
+      </div>
+
+      <!-- Conectar Outro Aparelho -->
+      <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+        <span class="block text-xs font-bold uppercase tracking-wider text-slate-700">Conectar Outro Aparelho</span>
+        <form id="switchVaultForm" class="flex items-center gap-2">
+          <input
+            type="text"
+            id="inputSwitchVaultKey"
+            placeholder="Cole sua chave PZG-... aqui"
+            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono text-slate-800 outline-none focus:border-[#1B365D]"
+          />
+          <button
+            type="submit"
+            class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            Conectar
+          </button>
+        </form>
+      </div>
+
+      <!-- Backup Manual -->
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-600">Cópia de Segurança (.json):</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btnExportJson"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer"
+          >
+            Baixar Backup
+          </button>
+          <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+            Restaurar
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span id="toastMessage">Salvo</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DA APLICAÇÃO + SINCRONIZAÇÃO EM TEMPO REAL                     -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. UTILITÁRIOS DE DATA, HORA E CHAVE PRIVADA
+    // =========================================================================
+    const VAULT_STORAGE_KEY = "pazigram_agenda_vault_key_v1";
+    const LOCAL_BACKUP_KEY = "pazigram_agenda_local_cache_v3";
+
+    const DEFAULT_DAILY_ITEMS = [
+      { id: "d_booking", title: "Cobrar Booking", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_pagamento", title: "Cobrar Pagamento", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_prove", title: "Prove", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_hd", title: "HD", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_fotos", title: "Fotos", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_producao", title: "Produção", note: "", doneTodayDate: "", doneTodayTime: "" }
+    ];
+
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateISO(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysISO(isoStr, days) {
+      const dt = parseDateISO(isoStr);
+      dt.setDate(dt.getDate() + days);
+      return formatDateISO(dt);
+    }
+
+    function formatShortDateBR(isoStr) {
+      if (!isoStr || !isoStr.includes("-")) return isoStr || "";
+      const [y, m, d] = isoStr.split("-");
+      return `${d}/${m}`;
+    }
+
+    function formatFullDateBR(isoStr) {
+      const dt = parseDateISO(isoStr);
+      const dias = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+      const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      return `${dias[dt.getDay()]}, ${String(dt.getDate()).padStart(2, "0")} de ${meses[dt.getMonth()]} de ${dt.getFullYear()}`;
+    }
+
+    function getCurrentTimeHM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function getFormattedNowBR() {
+      return `${formatShortDateBR(formatDateISO(new Date()))} às ${getCurrentTimeHM()}`;
+    }
+
+    function generateVaultKey() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const part = (len) => {
+        let out = "";
+        for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      };
+      return `PZG-${part(4)}-${part(4)}`;
+    }
+
+    function resolveInitialVaultKey() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramKey = (urlParams.get("chave") || urlParams.get("key") || "").trim().toUpperCase();
+        if (paramKey && paramKey.length >= 6) {
+          localStorage.setItem(VAULT_STORAGE_KEY, paramKey);
+          return paramKey;
+        }
+        if (window.location.hash && window.location.hash.includes("chave=")) {
+          const hashKey = window.location.hash.split("chave=")[1].split("&")[0].trim().toUpperCase();
+          if (hashKey && hashKey.length >= 6) {
+            localStorage.setItem(VAULT_STORAGE_KEY, hashKey);
+            return hashKey;
+          }
+        }
+        const saved = localStorage.getItem(VAULT_STORAGE_KEY);
+        if (saved && saved.trim().length >= 6) return saved.trim().toUpperCase();
+      } catch (e) {}
+
+      const fresh = generateVaultKey();
+      try {
+        localStorage.setItem(VAULT_STORAGE_KEY, fresh);
+      } catch (e) {}
+      return fresh;
+    }
+
+    // =========================================================================
+    // 2. ESTADO DA AGENDA
+    // =========================================================================
+    let vaultKey = resolveInitialVaultKey();
+    let db = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let isCloudReady = false;
+    let isApplyingRemoteUpdate = false;
+
+    let state = {
+      activeTab: "overview", // "overview" | "daily" | "daytoday" | "claim" | "sinistro" | "resolved"
+      selectedDate: formatDateISO(new Date()),
+      dtdMode: "day", // "day" | "allOpen"
+      searchQuery: "",
+      dailyItems: JSON.parse(JSON.stringify(DEFAULT_DAILY_ITEMS)),
+      dayToDayItems: [],
+      claimItems: [],
+      sinistroItems: [],
+      resolvedItems: []
+    };
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(`${LOCAL_BACKUP_KEY}_${vaultKey}`);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed.dailyItems) && parsed.dailyItems.length > 0) {
+            state.dailyItems = parsed.dailyItems;
+          }
+          state.dayToDayItems = Array.isArray(parsed.dayToDayItems) ? parsed.dayToDayItems : [];
+          state.claimItems = Array.isArray(parsed.claimItems) ? parsed.claimItems : [];
+          state.sinistroItems = Array.isArray(parsed.sinistroItems) ? parsed.sinistroItems : [];
+          state.resolvedItems = Array.isArray(parsed.resolvedItems) ? parsed.resolvedItems : [];
+        }
+      } catch (e) {}
+    }
+
+    function persistLocalCache() {
+      try {
+        const payload = {
+          dailyItems: state.dailyItems,
+          dayToDayItems: state.dayToDayItems,
+          claimItems: state.claimItems,
+          sinistroItems: state.sinistroItems,
+          resolvedItems: state.resolvedItems
+        };
+        localStorage.setItem(`${LOCAL_BACKUP_KEY}_${vaultKey}`, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. SINCRONIZAÇÃO NA NUVEM (FIRESTORE)
+    // =========================================================================
+    function setSyncBadge(status, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncStatusText");
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = "w-2 h-2 rounded-full";
+      if (status === "online") {
+        dot.classList.add("bg-emerald-400");
+      } else if (status === "syncing") {
+        dot.classList.add("bg-sky-300", "animate-ping");
+      } else {
+        dot.classList.add("bg-amber-400");
+      }
+    }
+
+    function getVaultDocRef() {
+      const appId = typeof __app_id !== "undefined" ? __app_id : "pazigram-agenda-app";
+      const safeKey = vaultKey.replace(/[^A-Z0-9_-]/gi, "_");
+      return doc(db, "artifacts", appId, "public", "data", "pazigram_agendas", safeKey);
+    }
+
+    async function saveToCloud() {
+      persistLocalCache();
+      if (!isCloudReady || !db || !currentUser || isApplyingRemoteUpdate) return;
+      try {
+        setSyncBadge("syncing", "Salvando...");
+        await setDoc(getVaultDocRef(), {
+          dailyItems: state.dailyItems,
+          dayToDayItems: state.dayToDayItems,
+          claimItems: state.claimItems,
+          sinistroItems: state.sinistroItems,
+          resolvedItems: state.resolvedItems,
+          updatedAt: Date.now()
+        });
+        setSyncBadge("online", "Sincronizado");
+      } catch (err) {
+        console.error("Erro ao sincronizar:", err);
+        setSyncBadge("offline", "Salvo localmente");
+      }
+    }
+
+    function attachVaultListener() {
+      if (!db || !currentUser) return;
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+      unsubscribeSnapshot = onSnapshot(
+        getVaultDocRef(),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            isApplyingRemoteUpdate = true;
+            if (Array.isArray(data.dailyItems) && data.dailyItems.length > 0) {
+              state.dailyItems = data.dailyItems;
+            }
+            state.dayToDayItems = Array.isArray(data.dayToDayItems) ? data.dayToDayItems : [];
+            state.claimItems = Array.isArray(data.claimItems) ? data.claimItems : [];
+            state.sinistroItems = Array.isArray(data.sinistroItems) ? data.sinistroItems : [];
+            state.resolvedItems = Array.isArray(data.resolvedItems) ? data.resolvedItems : [];
+            persistLocalCache();
+            renderAll();
+            isApplyingRemoteUpdate = false;
+          } else {
+            saveToCloud();
+          }
+          setSyncBadge("online", "Sincronizado");
+        },
+        (error) => {
+          console.error("Erro no listener:", error);
+          setSyncBadge("offline", "Modo Local");
+        }
+      );
+    }
+
+    async function initCloudSync() {
+      loadLocalCache();
+      renderAll();
+
+      try {
+        if (typeof __firebase_config === "undefined") {
+          setSyncBadge("offline", "Modo Local");
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        isCloudReady = true;
+        attachVaultListener();
+      } catch (e) {
+        console.warn("Firebase indisponível, operando em modo local:", e);
+        setSyncBadge("offline", "Modo Local");
+      }
+    }
+
+    // =========================================================================
+    // 4. HELPERS DE STATUS ("FEITO HOJE", "PARADO HÁ X DIAS", LINK DIRETO, PWA)
+    // =========================================================================
+    function isDoneOnDate(item, isoDate) {
+      return Boolean(item && item.doneTodayDates && item.doneTodayDates[isoDate]);
+    }
+
+    function getDoneTimeOnDate(item, isoDate) {
+      return item && item.doneTodayDates ? item.doneTodayDates[isoDate] || "" : "";
+    }
+
+    function getWorkedDaysCount(item) {
+      if (!item || !item.doneTodayDates) return 0;
+      return Object.keys(item.doneTodayDates).length;
+    }
+
+    function getStaleDaysCount(item) {
+      if (!item || item.resolvedAt) return 0;
+      const todayIso = formatDateISO(new Date());
+      if (isDoneOnDate(item, todayIso)) return 0;
+
+      let lastActivityIso = "";
+
+      if (item.doneTodayDates && Object.keys(item.doneTodayDates).length > 0) {
+        const sortedDates = Object.keys(item.doneTodayDates).sort();
+        lastActivityIso = sortedDates[sortedDates.length - 1];
+      }
+
+      if (Array.isArray(item.history) && item.history.length > 0) {
+        const lastHist = item.history[item.history.length - 1];
+        if (lastHist && lastHist.dateIso && lastHist.dateIso > lastActivityIso) {
+          lastActivityIso = lastHist.dateIso;
+        }
+      }
+
+      if (!lastActivityIso) {
+        if (item.date) {
+          lastActivityIso = item.date;
+        } else if (item.createdAtMs) {
+          lastActivityIso = formatDateISO(new Date(item.createdAtMs));
+        } else {
+          return 0;
+        }
+      }
+
+      const lastDt = parseDateISO(lastActivityIso);
+      const todayDt = parseDateISO(todayIso);
+      const diffDays = Math.floor((todayDt - lastDt) / (1000 * 60 * 60 * 24));
+      return diffDays >= 3 ? diffDays : 0;
+    }
+
+    function buildDirectAccessUrl() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("chave", vaultKey);
+        return url.toString();
+      } catch (e) {
+        return `${window.location.href.split("#")[0]}#chave=${vaultKey}`;
+      }
+    }
+
+    function registerPwaSupport() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#1B365D"/><rect x="36" y="42" width="120" height="114" rx="18" fill="none" stroke="#7dd3fc" stroke-width="12"/><line x1="68" y1="28" x2="68" y2="54" stroke="#7dd3fc" stroke-width="12" stroke-linecap="round"/><line x1="124" y1="28" x2="124" y2="54" stroke="#7dd3fc" stroke-width="12" stroke-linecap="round"/><line x1="36" y1="78" x2="156" y2="78" stroke="#7dd3fc" stroke-width="10"/><polyline points="72 114 88 130 122 96" fill="none" stroke="#34d399" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+        const linkIcon = document.createElement("link");
+        linkIcon.rel = "apple-touch-icon";
+        linkIcon.href = iconUrl;
+        document.head.appendChild(linkIcon);
+
+        const manifest = {
+          name: "Minha Agenda & Checklist — Pazigram",
+          short_name: "Agenda Pazigram",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#f3f5f8",
+          theme_color: "#1B365D",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestLink = document.createElement("link");
+        manifestLink.rel = "manifest";
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2800);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+        }
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO DAS VISÕES
+    // =========================================================================
+    function renderTopStatsAndTabs() {
+      const todayIso = formatDateISO(new Date());
+      document.getElementById("headerTodayText").textContent = `Pazigram • ${formatFullDateBR(todayIso)}`;
+
+      const dailyDone = state.dailyItems.filter((i) => i.doneTodayDate === todayIso).length;
+      const dailyTotal = state.dailyItems.length;
+      const dtdCount = state.dayToDayItems.length;
+      const claimCount = state.claimItems.length;
+      const sinistroCount = state.sinistroItems.length;
+      const resolvedCount = state.resolvedItems.length;
+
+      document.getElementById("statDailyText").textContent = `${dailyDone}/${dailyTotal}`;
+      document.getElementById("statDtdText").textContent = String(dtdCount);
+      document.getElementById("statClaimText").textContent = String(claimCount);
+      document.getElementById("statSinistroText").textContent = String(sinistroCount);
+
+      document.getElementById("badge-daily").textContent = `${dailyDone}/${dailyTotal}`;
+      document.getElementById("badge-daytoday").textContent = String(dtdCount);
+      document.getElementById("badge-claim").textContent = String(claimCount);
+      document.getElementById("badge-sinistro").textContent = String(sinistroCount);
+      document.getElementById("badge-resolved").textContent = String(resolvedCount);
+
+      // Estilo das abas
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const tab = btn.getAttribute("data-tab");
+        const isActive = state.activeTab === tab;
+        const badge = document.getElementById(`badge-${tab}`);
+
+        if (isActive) {
+          btn.className = "nav-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1B365D] text-white shadow-xs transition cursor-pointer";
+          if (badge) badge.className = "text-[11px] px-2 py-0.5 rounded-full font-bold bg-white/20 text-white";
+        } else {
+          btn.className = "nav-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer";
+          if (badge) badge.className = "text-[11px] px-2 py-0.5 rounded-full font-bold bg-slate-200/80 text-slate-600";
+        }
+      });
+
+      // Exibir apenas a aba ativa (ou todas as 4 principais na visão "overview")
+      document.querySelectorAll(".tab-view").forEach((sec) => {
+        if (state.activeTab === "overview") {
+          const showInOverview = ["view-daily", "view-daytoday", "view-claim", "view-sinistro"].includes(sec.id);
+          sec.classList.toggle("hidden", !showInOverview);
+        } else {
+          sec.classList.toggle("hidden", sec.id !== `view-${state.activeTab}`);
+        }
+      });
+    }
+
+    function renderDailySection() {
+      const container = document.getElementById("dailyListContainer");
+      container.innerHTML = "";
+      const todayIso = formatDateISO(new Date());
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.dailyItems.filter(
+        (i) => !q || i.title.toLowerCase().includes(q) || (i.note && i.note.toLowerCase().includes(q))
+      );
+
+      const doneCount = state.dailyItems.filter((i) => i.doneTodayDate === todayIso).length;
+      const total = state.dailyItems.length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById("dailyProgressLabel").textContent = `${doneCount} de ${total} feitos hoje`;
+      document.getElementById("dailyProgressPercent").textContent = `${pct}%`;
+      document.getElementById("dailyProgressBar").style.width = `${pct}%`;
+
+      filtered.forEach((item) => {
+        const isDone = item.doneTodayDate === todayIso;
+        const row = document.createElement("div");
+        row.className = `rounded-2xl border p-3.5 transition ${
+          isDone ? "bg-emerald-50/50 border-emerald-200/90" : "bg-slate-50/60 border-slate-200/80 hover:bg-white"
+        }`;
+
+        row.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                data-action="toggleDaily"
+                class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition cursor-pointer ${
+                  isDone ? "bg-emerald-500 border-emerald-500 text-white" : "bg-white border-slate-300 hover:border-[#1B365D] text-transparent"
+                }"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </button>
+              <div class="min-w-0">
+                <p class="text-sm font-bold ${isDone ? "text-emerald-950" : "text-slate-900"}">${escapeHtml(item.title)}</p>
+                ${
+                  isDone
+                    ? `<span class="text-[11px] font-semibold text-emerald-700">✓ Feito hoje às ${escapeHtml(item.doneTodayTime || "")}</span>`
+                    : `<span class="text-[11px] text-slate-400">Pendente hoje</span>`
+                }
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input
+                type="text"
+                data-action="dailyNote"
+                value="${escapeHtml(item.note || "")}"
+                placeholder="Anotação rápida..."
+                class="w-full sm:w-52 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-[#1B365D] outline-none"
+              />
+              <button
+                type="button"
+                data-action="toggleDaily"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+                  isDone ? "bg-emerald-600 text-white" : "bg-white border border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-emerald-700"
+                }"
+              >
+                ${isDone ? "✓ Feito hoje" : "Feito hoje"}
+              </button>
+              <button
+                type="button"
+                data-action="deleteDaily"
+                class="p-1.5 rounded-xl text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
+                title="Remover item fixo"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        row.querySelectorAll('[data-action="toggleDaily"]').forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (item.doneTodayDate === todayIso) {
+              item.doneTodayDate = "";
+              item.doneTodayTime = "";
+            } else {
+              item.doneTodayDate = todayIso;
+              item.doneTodayTime = getCurrentTimeHM();
+            }
+            saveToCloud();
+            renderAll();
+          });
+        });
+
+        row.querySelector('[data-action="dailyNote"]').addEventListener("input", (e) => {
+          item.note = e.target.value;
+          saveToCloud();
+        });
+
+        row.querySelector('[data-action="deleteDaily"]').addEventListener("click", () => {
+          state.dailyItems = state.dailyItems.filter((i) => i.id !== item.id);
+          saveToCloud();
+          renderAll();
+          showToast("Item fixo removido.");
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function renderDayToDaySection() {
+      const todayIso = formatDateISO(new Date());
+      const tomorrowIso = addDaysISO(todayIso, 1);
+      const yesterdayIso = addDaysISO(todayIso, -1);
+
+      document.getElementById("datePickerInput").value = state.selectedDate;
+
+      const btnDay = document.getElementById("btnModeSelectedDay");
+      const btnAll = document.getElementById("btnModeAllOpen");
+      if (state.dtdMode === "day") {
+        btnDay.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-[#1B365D] shadow-2xs transition cursor-pointer";
+        btnAll.className = "px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      } else {
+        btnAll.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-[#1B365D] shadow-2xs transition cursor-pointer";
+        btnDay.className = "px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      }
+
+      const titleEl = document.getElementById("dtdHeaderTitle");
+      if (state.dtdMode === "allOpen") {
+        titleEl.textContent = "Todas as Pendências em Aberto";
+      } else if (state.selectedDate === todayIso) {
+        titleEl.textContent = `Hoje • ${formatFullDateBR(todayIso)}`;
+      } else if (state.selectedDate === tomorrowIso) {
+        titleEl.textContent = `Amanhã • ${formatFullDateBR(tomorrowIso)}`;
+      } else if (state.selectedDate === yesterdayIso) {
+        titleEl.textContent = `Ontem • ${formatFullDateBR(yesterdayIso)}`;
+      } else {
+        titleEl.textContent = formatFullDateBR(state.selectedDate);
+      }
+
+      const container = document.getElementById("dtdListContainer");
+      container.innerHTML = "";
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let list = state.dayToDayItems.filter((item) => {
+        const matchSearch =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          (item.notes && item.notes.toLowerCase().includes(q));
+        if (!matchSearch) return false;
+        if (state.dtdMode === "allOpen") return true;
+        return item.date === state.selectedDate || (state.selectedDate === todayIso && item.date < todayIso);
+      });
+
+      list.sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        if (a.time && b.time) return a.time.localeCompare(b.time);
+        if (a.time) return -1;
+        if (b.time) return 1;
+        return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-600">Nenhuma pendência em aberto nesta visão.</p>
+            <p class="text-xs text-slate-400 mt-1">Digite acima para incluir uma nova tarefa ou compromisso.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const refDate = state.dtdMode === "allOpen" ? todayIso : state.selectedDate;
+
+      list.forEach((item) => {
+        const doneToday = isDoneOnDate(item, refDate);
+        const doneTime = getDoneTimeOnDate(item, refDate);
+        const workedDays = getWorkedDaysCount(item);
+        const staleDays = getStaleDaysCount(item);
+
+        const card = document.createElement("div");
+        card.className = `rounded-2xl border p-4 transition ${
+          doneToday
+            ? "bg-sky-50/50 border-sky-200/90 shadow-2xs"
+            : staleDays >= 5
+            ? "bg-rose-50/35 border-rose-300 shadow-2xs"
+            : staleDays >= 3
+            ? "bg-amber-50/40 border-amber-300 shadow-2xs"
+            : item.priority === "alta"
+            ? "bg-white border-rose-200/90 shadow-2xs"
+            : "bg-white border-slate-200/90 hover:border-slate-300 shadow-2xs"
+        }`;
+
+        const dateBadge =
+          state.dtdMode === "allOpen" || item.date !== state.selectedDate
+            ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-lg ${
+                item.date < todayIso ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"
+              }">📅 ${formatShortDateBR(item.date)}</span>`
+            : "";
+
+        const timeBadge = item.time
+          ? `<span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-lg bg-[#1B365D] text-white">🕒 ${item.time}</span>`
+          : "";
+
+        const prioBadge =
+          item.priority === "alta"
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">! Alta</span>`
+            : "";
+
+        const staleBadge =
+          staleDays >= 3
+            ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                staleDays >= 5
+                  ? "bg-rose-100 text-rose-800 border border-rose-200"
+                  : "bg-amber-100 text-amber-800 border border-amber-200"
+              }">⏳ Parado há ${staleDays} dia(s)</span>`
+            : "";
+
+        const statusBadge = doneToday
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2.5 py-0.5 rounded-full">✓ Feito hoje (${doneTime})</span>`
+          : workedDays > 0
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Trabalhado em ${workedDays} dia(s)</span>`
+          : "";
+
+        card.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+              ${dateBadge}
+              ${timeBadge}
+              ${prioBadge}
+              ${staleBadge}
+              ${statusBadge}
+            </div>
+
+            <p class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+              ${escapeHtml(item.title)}
+            </p>
+
+            ${
+              item.notes
+                ? `<p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(item.notes)}</p>`
+                : ""
+            }
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100">
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-action="doneToday"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    doneToday
+                      ? "bg-sky-600 text-white shadow-2xs"
+                      : "bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80"
+                  }"
+                >
+                  <span>${doneToday ? "✓ Feito hoje" : "Feito hoje"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="resolve"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+                >
+                  <span>✓ Resolvido</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  data-action="tomorrow"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                  title="Mover data para amanhã"
+                >
+                  Amanhã →
+                </button>
+                <button
+                  type="button"
+                  data-action="edit"
+                  class="p-1.5 rounded-xl text-slate-400 hover:text-[#1B365D] hover:bg-slate-100 transition cursor-pointer"
+                  title="Editar"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  data-action="delete"
+                  class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  title="Excluir"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('[data-action="doneToday"]').addEventListener("click", () => {
+          item.doneTodayDates = item.doneTodayDates || {};
+          if (item.doneTodayDates[refDate]) {
+            delete item.doneTodayDates[refDate];
+          } else {
+            item.doneTodayDates[refDate] = getCurrentTimeHM();
+          }
+          saveToCloud();
+          renderAll();
+        });
+
+        card.querySelector('[data-action="resolve"]').addEventListener("click", () => {
+          state.dayToDayItems = state.dayToDayItems.filter((i) => i.id !== item.id);
+          state.resolvedItems.unshift({
+            ...item,
+            sourceType: "daytoday",
+            sourceLabel: "Dia a Dia",
+            resolvedAt: getFormattedNowBR()
+          });
+          saveToCloud();
+          renderAll();
+          showToast("Concluído e movido para Resolvidos!");
+        });
+
+        card.querySelector('[data-action="tomorrow"]').addEventListener("click", () => {
+          item.date = addDaysISO(item.date, 1);
+          saveToCloud();
+          renderAll();
+          showToast(`Data alterada para ${formatShortDateBR(item.date)}.`);
+        });
+
+        card.querySelector('[data-action="edit"]').addEventListener("click", () => {
+          openEditModal("daytoday", item);
+        });
+
+        card.querySelector('[data-action="delete"]').addEventListener("click", () => {
+          state.dayToDayItems = state.dayToDayItems.filter((i) => i.id !== item.id);
+          saveToCloud();
+          renderAll();
+          showToast("Item excluído.");
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderCaseSection(type) {
+      const isClaim = type === "claim";
+      const container = document.getElementById(isClaim ? "claimListContainer" : "sinistroListContainer");
+      const sourceArr = isClaim ? state.claimItems : state.sinistroItems;
+      const todayIso = formatDateISO(new Date());
+      const q = state.searchQuery.trim().toLowerCase();
+
+      container.innerHTML = "";
+
+      const items = sourceArr.filter(
+        (i) =>
+          !q ||
+          i.ref.toLowerCase().includes(q) ||
+          (i.statusText && i.statusText.toLowerCase().includes(q)) ||
+          (i.desc && i.desc.toLowerCase().includes(q))
+      );
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-600">
+              ${isClaim ? "Nenhuma Claim ativa no momento." : "Nenhum Sinistro ativo no momento."}
+            </p>
+            <p class="text-xs text-slate-400 mt-1">
+              Clique no botão acima para registrar quando houver uma ocorrência.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach((item) => {
+        const doneToday = isDoneOnDate(item, todayIso);
+        const doneTime = getDoneTimeOnDate(item, todayIso);
+        const workedDays = getWorkedDaysCount(item);
+        const staleDays = getStaleDaysCount(item);
+        const historyList = Array.isArray(item.history) ? item.history : [];
+
+        const card = document.createElement("div");
+        card.className = `rounded-2xl border p-4 transition ${
+          doneToday
+            ? "bg-sky-50/50 border-sky-200/90 shadow-2xs"
+            : staleDays >= 5
+            ? "bg-rose-50/35 border-rose-300 shadow-2xs"
+            : staleDays >= 3
+            ? "bg-amber-50/40 border-amber-300 shadow-2xs"
+            : "bg-white border-slate-200/90 hover:border-slate-300 shadow-2xs"
+        }`;
+
+        const statusBadge = item.statusText
+          ? `<span class="inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+              isClaim
+                ? "bg-amber-50 text-amber-800 border border-amber-200/80"
+                : "bg-rose-50 text-rose-800 border border-rose-200/80"
+            }">${escapeHtml(item.statusText)}</span>`
+          : "";
+
+        const staleBadge =
+          staleDays >= 3
+            ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                staleDays >= 5
+                  ? "bg-rose-100 text-rose-800 border border-rose-200"
+                  : "bg-amber-100 text-amber-800 border border-amber-200"
+              }">⏳ Sem cobrança há ${staleDays} dia(s)</span>`
+            : "";
+
+        const doneBadge = doneToday
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2.5 py-0.5 rounded-full">✓ Feito hoje (${doneTime})</span>`
+          : workedDays > 0
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Acompanhado em ${workedDays} dia(s)</span>`
+          : "";
+
+        const historyHtml =
+          historyList.length > 0
+            ? `<div class="mt-3 pl-3 border-l-2 border-slate-200 space-y-1.5">
+                ${historyList
+                  .slice()
+                  .reverse()
+                  .map(
+                    (h) => `
+                    <div class="flex items-start justify-between gap-2 text-xs">
+                      <p class="text-slate-600 leading-snug">
+                        <span class="font-bold text-[#1B365D]">${escapeHtml(h.label)}:</span>
+                        <span>${escapeHtml(h.text)}</span>
+                      </p>
+                      <button
+                        type="button"
+                        data-action="delHistory"
+                        data-hist-id="${escapeHtml(h.id)}"
+                        class="text-slate-300 hover:text-rose-500 text-[11px] px-1 cursor-pointer shrink-0"
+                        title="Remover anotação"
+                      >✕</button>
+                    </div>
+                  `
+                  )
+                  .join("")}
+              </div>`
+            : "";
+
+        card.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              ${statusBadge}
+              ${staleBadge}
+              ${doneBadge}
+            </div>
+
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              ${escapeHtml(item.ref)}
+            </h3>
+
+            ${
+              item.desc
+                ? `<p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">${escapeHtml(item.desc)}</p>`
+                : ""
+            }
+
+            ${historyHtml}
+
+            <!-- Linha do Tempo: Registrar Andamento -->
+            <div class="mt-3 flex items-center gap-2">
+              <input
+                type="text"
+                data-action="historyInput"
+                placeholder="Registrar andamento de hoje (ex: Cobrado seguradora, aguardando retorno...)"
+                class="flex-1 rounded-xl border border-slate-200/80 bg-slate-50/80 focus:bg-white px-3 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-[#1B365D] outline-none transition"
+              />
+              <button
+                type="button"
+                data-action="addHistoryBtn"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#1B365D] text-slate-700 hover:text-white text-xs font-semibold transition cursor-pointer shrink-0"
+              >
+                + Andamento
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100">
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-action="doneToday"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    doneToday
+                      ? "bg-sky-600 text-white shadow-2xs"
+                      : "bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80"
+                  }"
+                >
+                  <span>${doneToday ? "✓ Feito hoje" : "Feito hoje"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="resolve"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+                >
+                  <span>✓ Resolvido</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  data-action="edit"
+                  class="p-1.5 rounded-xl text-slate-400 hover:text-[#1B365D] hover:bg-slate-100 transition cursor-pointer"
+                  title="Editar"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  data-action="delete"
+                  class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  title="Excluir"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('[data-action="doneToday"]').addEventListener("click", () => {
+          item.doneTodayDates = item.doneTodayDates || {};
+          if (item.doneTodayDates[todayIso]) {
+            delete item.doneTodayDates[todayIso];
+          } else {
+            item.doneTodayDates[todayIso] = getCurrentTimeHM();
+          }
+          saveToCloud();
+          renderAll();
+        });
+
+        card.querySelector('[data-action="resolve"]').addEventListener("click", () => {
+          if (isClaim) {
+            state.claimItems = state.claimItems.filter((i) => i.id !== item.id);
+          } else {
+            state.sinistroItems = state.sinistroItems.filter((i) => i.id !== item.id);
+          }
+          state.resolvedItems.unshift({
+            ...item,
+            title: item.ref,
+            notes: item.desc,
+            sourceType: type,
+            sourceLabel: isClaim ? "CLAIM" : "Sinistro",
+            resolvedAt: getFormattedNowBR()
+          });
+          saveToCloud();
+          renderAll();
+          showToast("Encerrado e movido para Resolvidos!");
+        });
+
+        card.querySelector('[data-action="edit"]').addEventListener("click", () => {
+          openEditModal(type, item);
+        });
+
+        card.querySelector('[data-action="delete"]').addEventListener("click", () => {
+          if (isClaim) {
+            state.claimItems = state.claimItems.filter((i) => i.id !== item.id);
+          } else {
+            state.sinistroItems = state.sinistroItems.filter((i) => i.id !== item.id);
+          }
+          saveToCloud();
+          renderAll();
+          showToast("Registro excluído.");
+        });
+
+        const addHistoryEntry = () => {
+          const histInput = card.querySelector('[data-action="historyInput"]');
+          const text = histInput.value.trim();
+          if (!text) return;
+
+          item.history = Array.isArray(item.history) ? item.history : [];
+          item.history.push({
+            id: "h_" + Date.now(),
+            dateIso: todayIso,
+            label: `${formatShortDateBR(todayIso)} ${getCurrentTimeHM()}`,
+            text
+          });
+
+          item.doneTodayDates = item.doneTodayDates || {};
+          item.doneTodayDates[todayIso] = getCurrentTimeHM();
+
+          saveToCloud();
+          renderAll();
+          showToast("Andamento registrado na linha do tempo!");
+        };
+
+        card.querySelector('[data-action="addHistoryBtn"]').addEventListener("click", addHistoryEntry);
+        card.querySelector('[data-action="historyInput"]').addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addHistoryEntry();
+          }
+        });
+
+        card.querySelectorAll('[data-action="delHistory"]').forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const hId = btn.getAttribute("data-hist-id");
+            item.history = (item.history || []).filter((h) => h.id !== hId);
+            saveToCloud();
+            renderAll();
+          });
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderResolvedSection() {
+      const container = document.getElementById("resolvedListContainer");
+      container.innerHTML = "";
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const items = state.resolvedItems.filter(
+        (i) =>
+          !q ||
+          (i.title && i.title.toLowerCase().includes(q)) ||
+          (i.ref && i.ref.toLowerCase().includes(q)) ||
+          (i.notes && i.notes.toLowerCase().includes(q))
+      );
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-600">Nenhum item resolvido ainda.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach((item) => {
+        const displayTitle = item.title || item.ref || "Sem título";
+        const displayNotes = item.notes || item.desc || "";
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border border-slate-200/80 bg-white/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                ${escapeHtml(item.sourceLabel || "Agenda")}
+              </span>
+              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                ✓ Resolvido em ${escapeHtml(item.resolvedAt || "")}
+              </span>
+            </div>
+            <p class="text-sm font-semibold text-slate-500 line-through">${escapeHtml(displayTitle)}</p>
+            ${displayNotes ? `<p class="text-xs text-slate-400 mt-0.5 truncate">${escapeHtml(displayNotes)}</p>` : ""}
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-action="reopen"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-semibold transition cursor-pointer"
+            >
+              Reabrir
+            </button>
+            <button
+              type="button"
+              data-action="delete"
+              class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              title="Apagar do histórico"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        card.querySelector('[data-action="reopen"]').addEventListener("click", () => {
+          state.resolvedItems = state.resolvedItems.filter((i) => i.id !== item.id);
+          const clean = { ...item };
+          delete clean.resolvedAt;
+          if (item.sourceType === "claim") {
+            state.claimItems.unshift(clean);
+          } else if (item.sourceType === "sinistro") {
+            state.sinistroItems.unshift(clean);
+          } else {
+            clean.date = formatDateISO(new Date());
+            state.dayToDayItems.unshift(clean);
+          }
+          saveToCloud();
+          renderAll();
+          showToast("Assunto reaberto!");
+        });
+
+        card.querySelector('[data-action="delete"]').addEventListener("click", () => {
+          state.resolvedItems = state.resolvedItems.filter((i) => i.id !== item.id);
+          saveToCloud();
+          renderAll();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderTopStatsAndTabs();
+      renderDailySection();
+      renderDayToDaySection();
+      renderCaseSection("claim");
+      renderCaseSection("sinistro");
+      renderResolvedSection();
+    }
+
+    // =========================================================================
+    // 6. MODAL DE EDIÇÃO E RESUMO WHATSAPP
+    // =========================================================================
+    function openEditModal(type, item) {
+      document.getElementById("editItemId").value = item.id;
+      document.getElementById("editItemType").value = type;
+
+      const isDtd = type === "daytoday";
+      document.getElementById("editDtdExtraFields").classList.toggle("hidden", !isDtd);
+      document.getElementById("editCaseExtraFields").classList.toggle("hidden", isDtd);
+
+      if (isDtd) {
+        document.getElementById("editModalHeading").textContent = "Editar Pendência";
+        document.getElementById("editTitleLabel").textContent = "Descrição da Pendência";
+        document.getElementById("editItemTitle").value = item.title || "";
+        document.getElementById("editItemDate").value = item.date || formatDateISO(new Date());
+        document.getElementById("editItemTime").value = item.time || "";
+        document.getElementById("editItemPriority").value = item.priority || "normal";
+        document.getElementById("editItemNotes").value = item.notes || "";
+      } else {
+        document.getElementById("editModalHeading").textContent = type === "claim" ? "Editar CLAIM" : "Editar Sinistro";
+        document.getElementById("editTitleLabel").textContent = "Cliente / Container / Processo";
+        document.getElementById("editItemTitle").value = item.ref || "";
+        document.getElementById("editCaseStatus").value = item.statusText || "";
+        document.getElementById("editItemNotes").value = item.desc || "";
+      }
+
+      const modal = document.getElementById("editItemModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function generateWhatsappSummary() {
+      const todayIso = formatDateISO(new Date());
+      const lines = [`*RESUMO DA AGENDA — PAZIGRAM (${formatShortDateBR(todayIso)})*`, ""];
+
+      lines.push("*DIÁRIO:*");
+      state.dailyItems.forEach((d) => {
+        const ok = d.doneTodayDate === todayIso;
+        const note = d.note ? ` — ${d.note}` : "";
+        lines.push(`${ok ? "[✓]" : "[ ]"} ${d.title}${note}`);
+      });
+      lines.push("");
+
+      if (state.dayToDayItems.length > 0) {
+        lines.push("*DIA A DIA (EM ABERTO):*");
+        state.dayToDayItems.forEach((item) => {
+          const okToday = isDoneOnDate(item, todayIso);
+          lines.push(`• ${item.title} ${okToday ? "(Feito hoje ✓)" : `[${formatShortDateBR(item.date)}]`}`);
+        });
+        lines.push("");
+      }
+
+      if (state.claimItems.length > 0) {
+        lines.push("*CLAIM:*");
+        state.claimItems.forEach((c) => {
+          lines.push(`• ${c.ref}${c.statusText ? ` (${c.statusText})` : ""}`);
+        });
+        lines.push("");
+      }
+
+      if (state.sinistroItems.length > 0) {
+        lines.push("*SINISTRO:*");
+        state.sinistroItems.forEach((s) => {
+          lines.push(`• ${s.ref}${s.statusText ? ` (${s.statusText})` : ""}`);
+        });
+      }
+
+      return lines.join("\n").trim();
+    }
+
+    // =========================================================================
+    // 7. EVENTOS E INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Navegação entre abas
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.getAttribute("data-tab");
+          renderTopStatsAndTabs();
+        });
+      });
+
+      // Cartões de resumo clicáveis
+      document.querySelectorAll(".summary-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          state.activeTab = card.getAttribute("data-jump-tab");
+          renderTopStatsAndTabs();
+        });
+      });
+
+      // Busca rápida
+      document.getElementById("globalSearchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderAll();
+      });
+
+      // --- Diário ---
+      document.getElementById("btnResetDailyChecks").addEventListener("click", () => {
+        state.dailyItems.forEach((i) => {
+          i.doneTodayDate = "";
+          i.doneTodayTime = "";
+        });
+        saveToCloud();
+        renderAll();
+        showToast("Marcações do Diário limpas!");
+      });
+
+      document.getElementById("addDailyItemForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("newDailyItemInput");
+        const title = input.value.trim();
+        if (!title) return;
+        state.dailyItems.push({
+          id: "d_" + Date.now(),
+          title,
+          note: "",
+          doneTodayDate: "",
+          doneTodayTime: ""
+        });
+        input.value = "";
+        saveToCloud();
+        renderAll();
+        showToast("Item incluído no Diário!");
+      });
+
+      // --- Dia a Dia ---
+      document.getElementById("btnPrevDay").addEventListener("click", () => {
+        state.dtdMode = "day";
+        state.selectedDate = addDaysISO(state.selectedDate, -1);
+        renderDayToDaySection();
+      });
+      document.getElementById("btnNextDay").addEventListener("click", () => {
+        state.dtdMode = "day";
+        state.selectedDate = addDaysISO(state.selectedDate, 1);
+        renderDayToDaySection();
+      });
+      document.getElementById("btnToday").addEventListener("click", () => {
+        state.dtdMode = "day";
+        state.selectedDate = formatDateISO(new Date());
+        renderDayToDaySection();
+      });
+      document.getElementById("btnTomorrow").addEventListener("click", () => {
+        state.dtdMode = "day";
+        state.selectedDate = addDaysISO(formatDateISO(new Date()), 1);
+        renderDayToDaySection();
+      });
+      document.getElementById("datePickerInput").addEventListener("change", (e) => {
+        if (e.target.value) {
+          state.dtdMode = "day";
+          state.selectedDate = e.target.value;
+          renderDayToDaySection();
+        }
+      });
+      document.getElementById("btnModeSelectedDay").addEventListener("click", () => {
+        state.dtdMode = "day";
+        renderDayToDaySection();
+      });
+      document.getElementById("btnModeAllOpen").addEventListener("click", () => {
+        state.dtdMode = "allOpen";
+        renderDayToDaySection();
+      });
+
+      document.getElementById("btnToggleDtdExtras").addEventListener("click", () => {
+        document.getElementById("dtdExtrasRow").classList.toggle("hidden");
+      });
+
+      document.getElementById("addDtdForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const titleEl = document.getElementById("dtdTitleInput");
+        const title = titleEl.value.trim();
+        if (!title) return;
+
+        state.dayToDayItems.unshift({
+          id: "dtd_" + Date.now(),
+          title,
+          date: state.selectedDate,
+          time: document.getElementById("dtdTimeInput").value || "",
+          priority: document.getElementById("dtdPrioritySelect").value || "normal",
+          notes: document.getElementById("dtdNotesInput").value.trim(),
+          doneTodayDates: {},
+          createdAtMs: Date.now()
+        });
+
+        titleEl.value = "";
+        document.getElementById("dtdTimeInput").value = "";
+        document.getElementById("dtdPrioritySelect").value = "normal";
+        document.getElementById("dtdNotesInput").value = "";
+        saveToCloud();
+        renderAll();
+        showToast("Incluído no Dia a Dia!");
+      });
+
+      // --- CLAIM ---
+      const claimForm = document.getElementById("addClaimForm");
+      document.getElementById("btnToggleClaimForm").addEventListener("click", () => {
+        claimForm.classList.toggle("hidden");
+        if (!claimForm.classList.contains("hidden")) document.getElementById("claimRefInput").focus();
+      });
+      document.getElementById("btnCancelClaimForm").addEventListener("click", () => {
+        claimForm.classList.add("hidden");
+      });
+      claimForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ref = document.getElementById("claimRefInput").value.trim();
+        if (!ref) return;
+        state.claimItems.unshift({
+          id: "clm_" + Date.now(),
+          ref,
+          statusText: document.getElementById("claimStatusInput").value.trim(),
+          desc: document.getElementById("claimDescInput").value.trim(),
+          history: [],
+          doneTodayDates: {},
+          createdAtMs: Date.now()
+        });
+        claimForm.reset();
+        claimForm.classList.add("hidden");
+        saveToCloud();
+        renderAll();
+        showToast("CLAIM registrada!");
+      });
+
+      // --- Sinistro ---
+      const sinistroForm = document.getElementById("addSinistroForm");
+      document.getElementById("btnToggleSinistroForm").addEventListener("click", () => {
+        sinistroForm.classList.toggle("hidden");
+        if (!sinistroForm.classList.contains("hidden")) document.getElementById("sinistroRefInput").focus();
+      });
+      document.getElementById("btnCancelSinistroForm").addEventListener("click", () => {
+        sinistroForm.classList.add("hidden");
+      });
+      sinistroForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ref = document.getElementById("sinistroRefInput").value.trim();
+        if (!ref) return;
+        state.sinistroItems.unshift({
+          id: "sin_" + Date.now(),
+          ref,
+          statusText: document.getElementById("sinistroStatusInput").value.trim(),
+          desc: document.getElementById("sinistroDescInput").value.trim(),
+          history: [],
+          doneTodayDates: {},
+          createdAtMs: Date.now()
+        });
+        sinistroForm.reset();
+        sinistroForm.classList.add("hidden");
+        saveToCloud();
+        renderAll();
+        showToast("Sinistro registrado!");
+      });
+
+      // --- Resolvidos ---
+      document.getElementById("btnClearResolved").addEventListener("click", () => {
+        state.resolvedItems = [];
+        saveToCloud();
+        renderAll();
+        showToast("Histórico de resolvidos limpo.");
+      });
+
+      // --- Modal Edição ---
+      const editModal = document.getElementById("editItemModal");
+      const closeEdit = () => {
+        editModal.classList.add("hidden");
+        editModal.classList.remove("flex");
+      };
+      document.getElementById("closeEditModalBtn").addEventListener("click", closeEdit);
+      document.getElementById("cancelEditBtn").addEventListener("click", closeEdit);
+      editModal.addEventListener("click", (e) => {
+        if (e.target === editModal) closeEdit();
+      });
+
+      document.getElementById("editItemForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("editItemId").value;
+        const type = document.getElementById("editItemType").value;
+        const mainText = document.getElementById("editItemTitle").value.trim();
+        const notesText = document.getElementById("editItemNotes").value.trim();
+        if (!mainText) return;
+
+        if (type === "daytoday") {
+          const item = state.dayToDayItems.find((i) => i.id === id);
+          if (item) {
+            item.title = mainText;
+            item.date = document.getElementById("editItemDate").value || item.date;
+            item.time = document.getElementById("editItemTime").value || "";
+            item.priority = document.getElementById("editItemPriority").value || "normal";
+            item.notes = notesText;
+          }
+        } else {
+          const arr = type === "claim" ? state.claimItems : state.sinistroItems;
+          const item = arr.find((i) => i.id === id);
+          if (item) {
+            item.ref = mainText;
+            item.statusText = document.getElementById("editCaseStatus").value.trim();
+            item.desc = notesText;
+          }
+        }
+
+        closeEdit();
+        saveToCloud();
+        renderAll();
+        showToast("Alterações salvas!");
+      });
+
+      // --- Link Direto & WhatsApp ---
+      document.getElementById("btnQuickCopyDirectLink").addEventListener("click", () => {
+        copyToClipboard(
+          buildDirectAccessUrl(),
+          "Link direto copiado! Cole no WhatsApp para abrir no Tablet ou Celular."
+        );
+      });
+
+      document.getElementById("btnCopyWhatsapp").addEventListener("click", () => {
+        copyToClipboard(generateWhatsappSummary(), "Resumo copiado para colar no WhatsApp!");
+      });
+
+      // --- Modal Aparelhos / Chave Privada ---
+      const accountModal = document.getElementById("accountModal");
+      const closeAccount = () => {
+        accountModal.classList.add("hidden");
+        accountModal.classList.remove("flex");
+      };
+      document.getElementById("btnAccountModal").addEventListener("click", () => {
+        document.getElementById("currentVaultKeyInput").value = vaultKey;
+        accountModal.classList.remove("hidden");
+        accountModal.classList.add("flex");
+      });
+      document.getElementById("closeAccountModalBtn").addEventListener("click", closeAccount);
+      accountModal.addEventListener("click", (e) => {
+        if (e.target === accountModal) closeAccount();
+      });
+
+      document.getElementById("btnCopyVaultKey").addEventListener("click", () => {
+        copyToClipboard(vaultKey, "Chave pessoal copiada!");
+      });
+
+      document.getElementById("btnCopyFullLinkModal").addEventListener("click", () => {
+        copyToClipboard(buildDirectAccessUrl(), "Link direto com sua chave copiado!");
+      });
+
+      document.getElementById("switchVaultForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newKey = document.getElementById("inputSwitchVaultKey").value.trim().toUpperCase();
+        if (newKey.length < 6) {
+          showToast("Digite uma chave válida.");
+          return;
+        }
+        vaultKey = newKey;
+        try {
+          localStorage.setItem(VAULT_STORAGE_KEY, vaultKey);
+        } catch (err) {}
+        document.getElementById("currentVaultKeyInput").value = vaultKey;
+        document.getElementById("inputSwitchVaultKey").value = "";
+        loadLocalCache();
+        renderAll();
+        if (isCloudReady) attachVaultListener();
+        closeAccount();
+        showToast("Aparelho conectado à sua chave!");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const dataStr = JSON.stringify(
+          {
+            vaultKey,
+            exportedAt: getFormattedNowBR(),
+            dailyItems: state.dailyItems,
+            dayToDayItems: state.dayToDayItems,
+            claimItems: state.claimItems,
+            sinistroItems: state.sinistroItems,
+            resolvedItems: state.resolvedItems
+          },
+          null,
+          2
+        );
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `backup-agenda-pazigram-${formatDateISO(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Backup baixado!");
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.dailyItems)) state.dailyItems = parsed.dailyItems;
+            if (Array.isArray(parsed.dayToDayItems)) state.dayToDayItems = parsed.dayToDayItems;
+            if (Array.isArray(parsed.claimItems)) state.claimItems = parsed.claimItems;
+            if (Array.isArray(parsed.sinistroItems)) state.sinistroItems = parsed.sinistroItems;
+            if (Array.isArray(parsed.resolvedItems)) state.resolvedItems = parsed.resolvedItems;
+            saveToCloud();
+            renderAll();
+            closeAccount();
+            showToast("Backup restaurado com sucesso!");
+          } catch (err) {
+            showToast("Arquivo de backup inválido.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Inicia PWA e sincronização na nuvem
+      registerPwaSupport();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
