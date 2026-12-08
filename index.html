@@ -41,82 +41,82 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
-  <!-- CABEÇALHO SUPERIOR COMPACTO                                           -->
+  <!-- BARRA SUPERIOR COMPACTA                                               -->
   <!-- ===================================================================== -->
-  <header class="bg-[#1B365D] text-white shadow-sm sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
-      <!-- Identidade -->
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-7 h-7 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <header class="bg-[#1B365D] text-white sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Marca + Data -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
             <line x1="3" y1="10" x2="21" y2="10"></line>
-            <polyline points="9 16 11 18 15 14"></polyline>
+            <path d="M9 16l2 2 4-4"></path>
           </svg>
         </div>
-        <div class="min-w-0 flex items-baseline gap-2">
-          <h1 class="text-sm font-bold tracking-tight truncate">
+        <div class="flex items-baseline gap-2">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-none">
             Agenda Pazigram
           </h1>
-          <span class="hidden sm:inline text-[11px] text-sky-200/80 truncate" id="headerTodayText">
+          <span id="headerTodayText" class="text-[11px] text-slate-300 hidden sm:inline">
             Carregando...
           </span>
         </div>
       </div>
 
-      <!-- Ações Rápidas no Topo -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Status & Ações -->
+      <div class="flex items-center gap-1.5">
         <!-- Indicador de Sincronização -->
         <div
-          id="syncStatusBadge"
-          class="hidden lg:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10 text-[10px] font-medium text-sky-100"
-          title="Sincronização automática entre dispositivos"
+          id="syncBadge"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium"
+          title="Sincronização automática Cloudflare KV"
         >
           <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="syncStatusText">Conectando...</span>
         </div>
 
-        <!-- Botão 1-Clique: Link Direto -->
+        <!-- Botão Link Direto -->
         <button
           type="button"
           id="btnQuickCopyDirectLink"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/30 text-[11px] font-semibold text-sky-100 transition cursor-pointer"
-          title="Copia o link direto com sua chave para abrir no Tablet ou Celular"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-300/30 text-sky-100 text-xs font-semibold transition cursor-pointer"
+          title="Copiar link direto para abrir no Galaxy Tab S10 FE ou S26 Ultra"
         >
-          <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
           </svg>
-          <span class="hidden sm:inline">Link Direto</span>
+          <span class="hidden md:inline">Link Direto</span>
         </button>
 
-        <!-- Botão Chave Pessoal -->
+        <!-- Chave / Aparelhos / Backup -->
         <button
           type="button"
           id="btnAccountModal"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-medium text-white transition cursor-pointer"
-          title="Configurar acesso no computador, tablet ou celular"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition cursor-pointer"
+          title="Gerenciar chave pessoal e backup"
         >
-          <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
           </svg>
-          <span class="hidden md:inline">Aparelhos</span>
+          <span class="hidden sm:inline">Aparelhos</span>
         </button>
 
-        <!-- Botão WhatsApp -->
+        <!-- Copiar Resumo WhatsApp -->
         <button
           type="button"
           id="btnCopyWhatsapp"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-[11px] font-semibold text-white transition cursor-pointer"
-          title="Copiar resumo do dia para WhatsApp"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition cursor-pointer"
+          title="Copiar resumo formatado para WhatsApp"
         >
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="hidden sm:inline">WhatsApp</span>
+          <span>WhatsApp</span>
         </button>
       </div>
     </div>
@@ -125,68 +125,39 @@
   <!-- ===================================================================== -->
   <!-- CONTEÚDO PRINCIPAL COMPACTO                                           -->
   <!-- ===================================================================== -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-3 space-y-3">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3">
 
-    <!-- Barra Única: Abas + Contadores + Busca -->
-    <section class="bg-white rounded-2xl shadow-2xs border border-slate-200/90 p-1.5 flex flex-col md:flex-row md:items-center justify-between gap-2">
-      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist">
-        <button
-          type="button"
-          data-tab="overview"
-          class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer"
-        >
-          <span>Tudo</span>
+    <!-- Barra Única: Abas com Contadores + Busca Rápida -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-2 mb-3 flex flex-col md:flex-row md:items-center justify-between gap-2 shadow-2xs">
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Visões">
+        <button type="button" data-tab="overview" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
+          Tudo
         </button>
-
-        <button
-          type="button"
-          data-tab="daily"
-          class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer"
-        >
+        <button type="button" data-tab="daily" class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
           <span>Diário</span>
-          <span id="badge-daily" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold">0/6</span>
+          <span id="badge-daily" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-slate-100 text-slate-600">0/6</span>
         </button>
-
-        <button
-          type="button"
-          data-tab="daytoday"
-          class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer"
-        >
+        <button type="button" data-tab="daytoday" class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
           <span>Dia a Dia</span>
-          <span id="badge-daytoday" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold">0</span>
+          <span id="badge-daytoday" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-slate-100 text-slate-600">0</span>
         </button>
-
-        <button
-          type="button"
-          data-tab="claim"
-          class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer"
-        >
+        <button type="button" data-tab="claim" class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
           <span>CLAIM</span>
-          <span id="badge-claim" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold">0</span>
+          <span id="badge-claim" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-slate-100 text-slate-600">0</span>
         </button>
-
-        <button
-          type="button"
-          data-tab="sinistro"
-          class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer"
-        >
+        <button type="button" data-tab="sinistro" class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
           <span>Sinistro</span>
-          <span id="badge-sinistro" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold">0</span>
+          <span id="badge-sinistro" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-slate-100 text-slate-600">0</span>
         </button>
-
-        <button
-          type="button"
-          data-tab="resolved"
-          class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer"
-        >
+        <button type="button" data-tab="resolved" class="nav-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
           <span>Resolvidos</span>
-          <span id="badge-resolved" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold">0</span>
+          <span id="badge-resolved" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-slate-100 text-slate-600">0</span>
         </button>
       </nav>
 
-      <!-- Busca Rápida -->
-      <div class="relative w-full md:w-48 shrink-0">
-        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <!-- Busca Rápida Compacta -->
+      <div class="relative w-full md:w-56 shrink-0">
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
@@ -194,299 +165,273 @@
           type="text"
           id="globalSearchInput"
           placeholder="Filtrar..."
-          class="w-full rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-8 pr-2.5 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#1B365D] outline-none transition"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#1B365D] outline-none transition"
         />
       </div>
-    </section>
+    </div>
 
-    <!-- Grid Responsivo (Quando em "Tudo", exibe Diário + Dia a Dia lado a lado e CLAIM + Sinistro lado a lado) -->
+    <!-- =================================================================== -->
+    <!-- GRADE DE BLOCOS (2 COLUNAS NO DESKTOP/TABLET NA VISÃO "TUDO")       -->
+    <!-- =================================================================== -->
     <div id="sectionsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
 
-      <!-- ================================================================= -->
-      <!-- BLOCO 1: DIÁRIO                                                   -->
-      <!-- ================================================================= -->
-      <section id="view-daily" class="tab-view fade-in">
-        <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/90 p-3.5 sm:p-4">
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-              <h2 class="text-sm font-bold text-slate-900">Diário</h2>
-              <span class="text-[11px] font-semibold text-slate-500" id="dailyProgressLabel">0/6</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div id="dailyProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-              <button
-                type="button"
-                id="btnResetDailyChecks"
-                class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition cursor-pointer"
-                title="Desmarcar itens de hoje"
-              >
-                Limpar Hoje
-              </button>
-            </div>
+      <!-- 1. DIÁRIO -->
+      <section id="view-daily" class="tab-view bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs">
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            <h2 class="text-sm font-bold text-slate-900">Diário</h2>
+            <span id="dailyProgressLabel" class="text-[11px] font-semibold text-slate-400">0/6</span>
           </div>
 
-          <!-- Lista Compacta de Itens Fixos Diários -->
-          <div id="dailyListContainer" class="mt-2.5 space-y-1.5"></div>
+          <div class="flex items-center gap-2">
+            <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden hidden sm:block">
+              <div id="dailyProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <button
+              type="button"
+              id="btnResetDailyChecks"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-600 text-[11px] font-semibold transition cursor-pointer"
+              title="Desmarcar itens do Diário"
+            >
+              Limpar Hoje
+            </button>
+          </div>
+        </div>
 
-          <!-- Adicionar Novo Item Fixo Diário -->
-          <form id="addDailyItemForm" class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-1.5">
+        <!-- Lista Compacta do Diário -->
+        <div id="dailyListContainer" class="space-y-1.5"></div>
+
+        <!-- Incluir Novo Item Fixo Diário -->
+        <form id="addDailyItemForm" class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-1.5">
+          <input
+            type="text"
+            id="newDailyItemInput"
+            placeholder="+ Novo item fixo diário..."
+            class="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#1B365D] outline-none transition"
+          />
+          <button
+            type="submit"
+            class="px-3 py-1.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-semibold transition cursor-pointer shrink-0"
+          >
+            +
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. DIA A DIA -->
+      <section id="view-daytoday" class="tab-view bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <h2 id="dtdHeaderTitle" class="text-sm font-bold text-slate-900">Dia a Dia</h2>
+          </div>
+
+          <!-- Navegação de Data Compacta -->
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" id="btnPrevDay" class="p-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer" title="Anterior">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" id="btnToday" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-[11px] font-semibold transition cursor-pointer">
+              Hoje
+            </button>
+            <button type="button" id="btnTomorrow" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-[11px] font-semibold transition cursor-pointer">
+              Amanhã
+            </button>
+            <button type="button" id="btnNextDay" class="p-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer" title="Próximo">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <input
+              type="date"
+              id="datePickerInput"
+              class="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 outline-none focus:border-[#1B365D]"
+            />
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-lg">
+              <button type="button" id="btnModeSelectedDay" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition cursor-pointer">Dia</button>
+              <button type="button" id="btnModeAllOpen" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition cursor-pointer">Tudo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulário Rápido de Inclusão -->
+        <form id="addDtdForm" class="mb-2.5">
+          <div class="flex items-center gap-1.5">
             <input
               type="text"
-              id="newDailyItemInput"
-              placeholder="+ Novo item fixo diário..."
-              class="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#1B365D] outline-none transition"
+              id="dtdTitleInput"
+              required
+              placeholder="Nova pendência (aperte Enter)..."
+              class="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#1B365D] outline-none transition"
             />
             <button
+              type="button"
+              id="btnToggleDtdExtras"
+              class="px-2 py-1.5 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 text-[11px] font-medium transition cursor-pointer shrink-0"
+              title="Adicionar hora, urgência ou observação"
+            >
+              + Detalhes
+            </button>
+            <button
               type="submit"
-              class="px-3 py-1.5 rounded-xl bg-[#1B365D] hover:bg-[#244678] text-white text-xs font-semibold transition cursor-pointer shrink-0"
+              class="px-3 py-1.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-semibold transition cursor-pointer shrink-0"
             >
-              +
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <!-- ================================================================= -->
-      <!-- BLOCO 2: DIA A DIA (PENDÊNCIAS DA AGENDA)                         -->
-      <!-- ================================================================= -->
-      <section id="view-daytoday" class="tab-view fade-in">
-        <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/90 p-3.5 sm:p-4 space-y-2.5">
-          <!-- Cabeçalho e Filtro de Data -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-              <h2 class="text-sm font-bold text-slate-900" id="dtdHeaderTitle">Dia a Dia</h2>
-            </div>
-
-            <div class="flex items-center gap-1 flex-wrap">
-              <button type="button" id="btnPrevDay" class="p-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer" title="Ontem">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
-              </button>
-              <button type="button" id="btnToday" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-800 cursor-pointer">
-                Hoje
-              </button>
-              <button type="button" id="btnTomorrow" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer">
-                Amanhã
-              </button>
-              <button type="button" id="btnNextDay" class="p-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer" title="Próximo dia">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </button>
-              <input
-                type="date"
-                id="datePickerInput"
-                class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 outline-none focus:border-[#1B365D]"
-              />
-              <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg">
-                <button type="button" id="btnModeSelectedDay" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition cursor-pointer">
-                  Dia
-                </button>
-                <button type="button" id="btnModeAllOpen" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition cursor-pointer">
-                  Tudo
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Inclusão Rápida -->
-          <form id="addDtdForm" class="space-y-2">
-            <div class="flex gap-1.5">
-              <input
-                type="text"
-                id="dtdTitleInput"
-                placeholder="Nova pendência (aperte Enter)..."
-                required
-                class="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-[#1B365D] outline-none transition"
-              />
-              <button
-                type="button"
-                id="btnToggleDtdExtras"
-                class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-600 transition cursor-pointer shrink-0"
-                title="Horário, prioridade e observação"
-              >
-                + Detalhes
-              </button>
-              <button
-                type="submit"
-                class="px-3.5 py-1.5 rounded-xl bg-[#1B365D] hover:bg-[#244678] text-white text-xs font-semibold transition cursor-pointer shrink-0"
-              >
-                Incluir
-              </button>
-            </div>
-
-            <!-- Campos Opcionais Recolhidos -->
-            <div id="dtdExtrasRow" class="hidden pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-3">
-                <input
-                  type="time"
-                  id="dtdTimeInput"
-                  class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
-                />
-              </div>
-              <div class="sm:col-span-3">
-                <select
-                  id="dtdPrioritySelect"
-                  class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
-                >
-                  <option value="normal">Normal</option>
-                  <option value="alta">Alta / Urgente</option>
-                </select>
-              </div>
-              <div class="sm:col-span-6">
-                <input
-                  type="text"
-                  id="dtdNotesInput"
-                  placeholder="Observação / Contato..."
-                  class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
-                />
-              </div>
-            </div>
-          </form>
-
-          <!-- Lista Compacta de Pendências do Dia a Dia -->
-          <div id="dtdListContainer" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- ================================================================= -->
-      <!-- BLOCO 3: CLAIM                                                    -->
-      <!-- ================================================================= -->
-      <section id="view-claim" class="tab-view fade-in">
-        <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/90 p-3.5 sm:p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <h2 class="text-sm font-bold text-slate-900">CLAIM</h2>
-            </div>
-            <button
-              type="button"
-              id="btnToggleClaimForm"
-              class="px-3 py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition cursor-pointer"
-            >
-              + Nova Claim
+              Incluir
             </button>
           </div>
 
-          <!-- Formulário Recolhível -->
-          <form id="addClaimForm" class="hidden pb-2.5 border-b border-slate-100 space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-7">
-                <input
-                  type="text"
-                  id="claimRefInput"
-                  placeholder="Cliente / Container / Processo *"
-                  required
-                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-[#1B365D]"
-                />
-              </div>
-              <div class="sm:col-span-5">
-                <input
-                  type="text"
-                  id="claimStatusInput"
-                  placeholder="Etapa (ex: Aguardando fotos)"
-                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-[#1B365D]"
-                />
-              </div>
-            </div>
-            <textarea
+          <!-- Detalhes Opcionais (Hora / Prioridade / Nota) -->
+          <div id="dtdExtrasRow" class="hidden mt-1.5 grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+            <input
+              type="time"
+              id="dtdTimeInput"
+              class="sm:col-span-3 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1 text-xs text-slate-700 outline-none focus:bg-white focus:border-[#1B365D]"
+            />
+            <select
+              id="dtdPrioritySelect"
+              class="sm:col-span-3 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1 text-xs text-slate-700 outline-none focus:bg-white focus:border-[#1B365D]"
+            >
+              <option value="normal">Normal</option>
+              <option value="alta">Urgente</option>
+            </select>
+            <input
+              type="text"
+              id="dtdNotesInput"
+              placeholder="Observação rápida..."
+              class="sm:col-span-6 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1 text-xs text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:border-[#1B365D]"
+            />
+          </div>
+        </form>
+
+        <!-- Lista de Pendências -->
+        <div id="dtdListContainer" class="space-y-1.5"></div>
+      </section>
+
+      <!-- 3. CLAIM -->
+      <section id="view-claim" class="tab-view bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs">
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <h2 class="text-sm font-bold text-slate-900">CLAIM</h2>
+          </div>
+
+          <button
+            type="button"
+            id="btnToggleClaimForm"
+            class="px-3 py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            + Nova Claim
+          </button>
+        </div>
+
+        <!-- Formulário Nova Claim -->
+        <form id="addClaimForm" class="hidden mb-2.5 p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80 fade-in">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+            <input
+              type="text"
+              id="claimRefInput"
+              required
+              placeholder="Cliente / Container / Processo..."
+              class="sm:col-span-7 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-amber-500"
+            />
+            <input
+              type="text"
+              id="claimStatusInput"
+              placeholder="Etapa (Ex: Aguardando cliente)"
+              class="sm:col-span-5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-amber-500"
+            />
+            <input
+              type="text"
               id="claimDescInput"
-              rows="2"
-              placeholder="Detalhes..."
-              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1B365D] resize-none"
-            ></textarea>
-            <div class="flex items-center justify-end gap-1.5">
-              <button type="button" id="btnCancelClaimForm" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+              placeholder="Resumo do ocorrido (opcional)..."
+              class="sm:col-span-9 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-amber-500"
+            />
+            <div class="sm:col-span-3 flex items-center justify-end gap-1">
+              <button type="button" id="btnCancelClaimForm" class="px-2 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-white cursor-pointer">
                 Cancelar
               </button>
-              <button type="submit" class="px-3.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">
                 Salvar
               </button>
             </div>
-          </form>
+          </div>
+        </form>
 
-          <div id="claimListContainer" class="space-y-2"></div>
-        </div>
+        <!-- Lista de Claims -->
+        <div id="claimListContainer" class="space-y-2"></div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- BLOCO 4: SINISTRO                                                 -->
-      <!-- ================================================================= -->
-      <section id="view-sinistro" class="tab-view fade-in">
-        <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/90 p-3.5 sm:p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-              <h2 class="text-sm font-bold text-slate-900">Sinistro</h2>
-            </div>
-            <button
-              type="button"
-              id="btnToggleSinistroForm"
-              class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer"
-            >
-              + Novo Sinistro
-            </button>
+      <!-- 4. SINISTRO -->
+      <section id="view-sinistro" class="tab-view bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs">
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+            <h2 class="text-sm font-bold text-slate-900">Sinistro</h2>
           </div>
 
-          <!-- Formulário Recolhível -->
-          <form id="addSinistroForm" class="hidden pb-2.5 border-b border-slate-100 space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-7">
-                <input
-                  type="text"
-                  id="sinistroRefInput"
-                  placeholder="Apólice / Container / Processo *"
-                  required
-                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-[#1B365D]"
-                />
-              </div>
-              <div class="sm:col-span-5">
-                <input
-                  type="text"
-                  id="sinistroStatusInput"
-                  placeholder="Seguradora / Etapa"
-                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-[#1B365D]"
-                />
-              </div>
-            </div>
-            <textarea
+          <button
+            type="button"
+            id="btnToggleSinistroForm"
+            class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            + Novo Sinistro
+          </button>
+        </div>
+
+        <!-- Formulário Novo Sinistro -->
+        <form id="addSinistroForm" class="hidden mb-2.5 p-2.5 rounded-xl bg-rose-50/60 border border-rose-200/80 fade-in">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+            <input
+              type="text"
+              id="sinistroRefInput"
+              required
+              placeholder="Container / Processo / Seguradora..."
+              class="sm:col-span-7 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-rose-500"
+            />
+            <input
+              type="text"
+              id="sinistroStatusInput"
+              placeholder="Status (Ex: Vistoria / Reguladora)"
+              class="sm:col-span-5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-rose-500"
+            />
+            <input
+              type="text"
               id="sinistroDescInput"
-              rows="2"
-              placeholder="Detalhes da ocorrência..."
-              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1B365D] resize-none"
-            ></textarea>
-            <div class="flex items-center justify-end gap-1.5">
-              <button type="button" id="btnCancelSinistroForm" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+              placeholder="Descrição da avaria / pendência..."
+              class="sm:col-span-9 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-rose-500"
+            />
+            <div class="sm:col-span-3 flex items-center justify-end gap-1">
+              <button type="button" id="btnCancelSinistroForm" class="px-2 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-white cursor-pointer">
                 Cancelar
               </button>
-              <button type="submit" class="px-3.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
                 Salvar
               </button>
             </div>
-          </form>
+          </div>
+        </form>
 
-          <div id="sinistroListContainer" class="space-y-2"></div>
-        </div>
+        <!-- Lista de Sinistros -->
+        <div id="sinistroListContainer" class="space-y-2"></div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- BLOCO 5: RESOLVIDOS                                               -->
-      <!-- ================================================================= -->
-      <section id="view-resolved" class="tab-view hidden lg:col-span-2 fade-in">
-        <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/90 p-3.5 sm:p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+      <!-- 5. RESOLVIDOS -->
+      <section id="view-resolved" class="tab-view hidden bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs">
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <h2 class="text-sm font-bold text-slate-900">Histórico de Resolvidos</h2>
-            <button
-              type="button"
-              id="btnClearResolved"
-              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold transition cursor-pointer"
-            >
-              Limpar Histórico
-            </button>
           </div>
-          <div id="resolvedListContainer" class="space-y-2"></div>
+
+          <button
+            type="button"
+            id="btnClearResolved"
+            class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition cursor-pointer"
+          >
+            Limpar Histórico
+          </button>
         </div>
+
+        <div id="resolvedListContainer" class="space-y-1.5"></div>
       </section>
 
     </div>
@@ -496,66 +441,55 @@
   <!-- MODAL: EDITAR ITEM                                                    -->
   <!-- ===================================================================== -->
   <div id="editItemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-100">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="text-base font-bold text-slate-900" id="editModalHeading">Editar Registro</h3>
-        <button type="button" id="closeEditModalBtn" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-100">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h3 id="editModalHeading" class="text-base font-bold text-slate-900">Editar Registro</h3>
+        <button type="button" id="closeEditModalBtn" class="p-1 rounded-full text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
 
-      <form id="editItemForm" class="mt-4 space-y-3.5">
+      <form id="editItemForm" class="space-y-3">
         <input type="hidden" id="editItemId" />
         <input type="hidden" id="editItemType" />
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" id="editTitleLabel">Título</label>
+          <label id="editTitleLabel" class="block text-xs font-semibold text-slate-600 mb-1">Título / Referência</label>
           <input
             type="text"
             id="editItemTitle"
             required
-            class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1B365D]"
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
           />
         </div>
 
-        <div id="editDtdExtraFields" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div id="editDtdExtraFields" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
-            <input
-              type="date"
-              id="editItemDate"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
-            />
+            <input type="date" id="editItemDate" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1B365D]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Horário</label>
-            <input
-              type="time"
-              id="editItemTime"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
-            />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Hora</label>
+            <input type="time" id="editItemTime" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1B365D]" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Prioridade</label>
-            <select
-              id="editItemPriority"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
-            >
+            <select id="editItemPriority" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1B365D]">
               <option value="normal">Normal</option>
-              <option value="alta">Alta / Urgente</option>
+              <option value="alta">Urgente</option>
             </select>
           </div>
         </div>
 
         <div id="editCaseExtraFields" class="hidden">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Status / Etapa</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Etapa / Status Atual</label>
           <input
             type="text"
             id="editCaseStatus"
-            class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[#1B365D]"
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
           />
         </div>
 
@@ -563,17 +497,17 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Observações</label>
           <textarea
             id="editItemNotes"
-            rows="3"
-            class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-sm text-slate-800 outline-none focus:border-[#1B365D] resize-none"
+            rows="2"
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#1B365D]"
           ></textarea>
         </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" id="cancelEditBtn" class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button type="button" id="cancelEditBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">
             Cancelar
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-2xl text-xs font-semibold bg-[#1B365D] hover:bg-[#244678] text-white cursor-pointer">
-            Salvar Alterações
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#1B365D] hover:bg-[#142947] text-white cursor-pointer">
+            Salvar
           </button>
         </div>
       </form>
@@ -581,93 +515,87 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: ACESSO MULTI-DISPOSITIVO & CHAVE PRIVADA                       -->
+  <!-- MODAL: APARELHOS, CHAVE PESSOAL & BACKUP                              -->
   <!-- ===================================================================== -->
   <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-100">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Sincronização entre Aparelhos</h2>
+          <h3 class="text-base font-bold text-slate-900">Sincronizar Aparelhos</h3>
           <p class="text-xs text-slate-500 mt-0.5">
-            Acesse sua agenda no Computador, Galaxy Tab S10 FE e Galaxy S26 Ultra com os mesmos dados ao vivo.
+            Conecte seu Computador, Galaxy Tab S10 FE e Galaxy S26 Ultra.
           </p>
         </div>
-        <button type="button" id="closeAccountModalBtn" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button type="button" id="closeAccountModalBtn" class="p-1 rounded-full text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
 
-      <!-- Sua Chave Pessoal -->
-      <div class="mt-4 p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1B365D]">Sua Chave Pessoal Privada</span>
-          <span id="cloudAccountStatusTag" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Ativa</span>
-        </div>
-        <div class="flex items-center gap-2">
+      <!-- Chave Pessoal -->
+      <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+          Sua Chave Pessoal Privada
+        </label>
+        <div class="flex items-center gap-1.5">
           <input
             type="text"
             id="currentVaultKeyInput"
             readonly
-            class="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 outline-none select-all"
+            class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-mono font-bold text-[#1B365D] outline-none"
           />
           <button
             type="button"
             id="btnCopyVaultKey"
-            class="shrink-0 px-3.5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#244678] text-white text-xs font-semibold transition cursor-pointer"
+            class="shrink-0 px-3 py-1.5 rounded-lg bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-semibold transition cursor-pointer"
           >
-            Copiar Chave
+            Copiar
           </button>
         </div>
-        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            id="btnCopyFullLinkModal"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-            </svg>
-            <span>Copiar Link Direto</span>
-          </button>
-          <span class="text-[11px] text-slate-500">No Chrome Android: Menu ⋮ &gt; Adicionar à tela inicial</span>
-        </div>
+        <button
+          type="button"
+          id="btnCopyFullLinkModal"
+          class="mt-2 w-full py-1.5 px-3 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition cursor-pointer"
+        >
+          Copiar Link Direto (1 Clique no Tablet/Celular)
+        </button>
       </div>
 
       <!-- Conectar Outro Aparelho -->
-      <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-        <span class="block text-xs font-bold uppercase tracking-wider text-slate-700">Conectar Outro Aparelho</span>
-        <form id="switchVaultForm" class="flex items-center gap-2">
+      <form id="switchVaultForm" class="mt-3 pt-3 border-t border-slate-100">
+        <label class="block text-xs font-semibold text-slate-700 mb-1">
+          Conectar usando chave existente
+        </label>
+        <div class="flex items-center gap-1.5">
           <input
             type="text"
             id="inputSwitchVaultKey"
-            placeholder="Cole sua chave PZG-... aqui"
-            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono text-slate-800 outline-none focus:border-[#1B365D]"
+            placeholder="Ex: PZG-XXXX-XXXX"
+            class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-mono uppercase text-slate-800 outline-none focus:border-[#1B365D]"
           />
           <button
             type="submit"
-            class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer"
+            class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer"
           >
             Conectar
           </button>
-        </form>
-      </div>
+        </div>
+      </form>
 
-      <!-- Backup Manual -->
-      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-slate-600">Cópia de Segurança (.json):</span>
-        <div class="flex items-center gap-2">
+      <!-- Backup -->
+      <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <span class="text-xs font-medium text-slate-600">Backup manual (.json)</span>
+        <div class="flex items-center gap-1.5">
           <button
             type="button"
             id="btnExportJson"
-            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
           >
-            Baixar Backup
+            Baixar
           </button>
-          <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+          <label class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
             Restaurar
             <input type="file" id="importJsonInput" accept=".json" class="hidden" />
           </label>
@@ -677,22 +605,21 @@
   </div>
 
   <!-- Toast de Notificação -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
-    <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
-      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg flex items-center gap-2">
+      <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
-      <span id="toastMessage">Salvo</span>
+      <span id="toastMessage">Pronto</span>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA DA APLICAÇÃO + SINCRONIZAÇÃO EM TEMPO REAL                     -->
+  <!-- LÓGICA DA APLICAÇÃO + SINCRONIZAÇÃO CLOUDFLARE KV                     -->
   <!-- ===================================================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    // URL do Worker Cloudflare KV configurada
+    const CLOUDFLARE_SYNC_URL = "https://agenda-sync.lbelmock-f92.workers.dev";
 
     // =========================================================================
     // 1. UTILITÁRIOS DE DATA, HORA E FORMATAÇÃO
@@ -794,7 +721,7 @@
     };
 
     // =========================================================================
-    // 3. CHAVE PRIVADA & PERSISTÊNCIA (LOCAL + NUVEM)
+    // 3. CHAVE PRIVADA & PERSISTÊNCIA (LOCAL + CLOUDFLARE KV)
     // =========================================================================
     const VAULT_STORAGE_KEY = "pazigram_vault_key_v1";
     const DATA_CACHE_PREFIX = "pazigram_agenda_data_v2_";
@@ -822,10 +749,10 @@
     }
 
     let vaultKey = resolveVaultKey();
-    let db = null;
     let isCloudReady = false;
-    let unsubscribeSnapshot = null;
-    let isApplyingRemote = false;
+    let pollIntervalId = null;
+    let isSavingNow = false;
+    let lastSyncedPayloadStr = "";
 
     function buildDirectAccessUrl() {
       const url = new URL(window.location.href);
@@ -833,18 +760,19 @@
       return url.toString();
     }
 
+    function serializeAgendaData() {
+      return JSON.stringify({
+        dailyItems: state.dailyItems,
+        dayToDayItems: state.dayToDayItems,
+        claimItems: state.claimItems,
+        sinistroItems: state.sinistroItems,
+        resolvedItems: state.resolvedItems
+      });
+    }
+
     function saveLocalCache() {
       try {
-        localStorage.setItem(
-          DATA_CACHE_PREFIX + vaultKey,
-          JSON.stringify({
-            dailyItems: state.dailyItems,
-            dayToDayItems: state.dayToDayItems,
-            claimItems: state.claimItems,
-            sinistroItems: state.sinistroItems,
-            resolvedItems: state.resolvedItems
-          })
-        );
+        localStorage.setItem(DATA_CACHE_PREFIX + vaultKey, serializeAgendaData());
       } catch (e) {}
     }
 
@@ -877,85 +805,102 @@
       label.textContent = text;
       if (status === "online") {
         dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+      } else if (status === "syncing") {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse";
       } else {
         dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400";
       }
     }
 
-    function getVaultDocRef() {
-      const appId = typeof __app_id !== "undefined" ? __app_id : "pazigram-agenda";
-      return doc(db, "artifacts", appId, "public", "data", "pazigram_agendas", vaultKey);
+    async function saveToCloud() {
+      const payloadStr = serializeAgendaData();
+      saveLocalCache();
+      lastSyncedPayloadStr = payloadStr;
+
+      if (!CLOUDFLARE_SYNC_URL) return;
+      isSavingNow = true;
+      updateSyncBadge("syncing", "Salvando...");
+      try {
+        const res = await fetch(`${CLOUDFLARE_SYNC_URL}?chave=${encodeURIComponent(vaultKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payloadStr
+        });
+        if (res.ok) {
+          isCloudReady = true;
+          updateSyncBadge("online", "Sincronizado");
+        } else {
+          updateSyncBadge("local", "Salvo neste aparelho");
+        }
+      } catch (e) {
+        updateSyncBadge("local", "Salvo neste aparelho");
+      } finally {
+        isSavingNow = false;
+      }
     }
 
-    async function saveToCloud() {
-      saveLocalCache();
-      if (!isCloudReady || !db || isApplyingRemote) return;
+    async function pullFromCloud(isInitial = false) {
+      if (!CLOUDFLARE_SYNC_URL || isSavingNow) return;
       try {
-        await setDoc(
-          getVaultDocRef(),
-          {
-            dailyItems: state.dailyItems,
-            dayToDayItems: state.dayToDayItems,
-            claimItems: state.claimItems,
-            sinistroItems: state.sinistroItems,
-            resolvedItems: state.resolvedItems,
-            updatedAt: Date.now()
-          },
-          { merge: true }
-        );
-      } catch (e) {}
+        const res = await fetch(`${CLOUDFLARE_SYNC_URL}?chave=${encodeURIComponent(vaultKey)}&_t=${Date.now()}`);
+        if (!res.ok) {
+          if (isInitial) updateSyncBadge("local", "Salvo neste aparelho");
+          return;
+        }
+        const data = await res.json();
+        isCloudReady = true;
+
+        const hasRemoteData =
+          data &&
+          (Array.isArray(data.dailyItems) ||
+            Array.isArray(data.dayToDayItems) ||
+            Array.isArray(data.claimItems) ||
+            Array.isArray(data.sinistroItems) ||
+            Array.isArray(data.resolvedItems));
+
+        if (hasRemoteData) {
+          const remoteNormalized = JSON.stringify({
+            dailyItems: Array.isArray(data.dailyItems) && data.dailyItems.length > 0 ? data.dailyItems : state.dailyItems,
+            dayToDayItems: Array.isArray(data.dayToDayItems) ? data.dayToDayItems : [],
+            claimItems: Array.isArray(data.claimItems) ? data.claimItems : [],
+            sinistroItems: Array.isArray(data.sinistroItems) ? data.sinistroItems : [],
+            resolvedItems: Array.isArray(data.resolvedItems) ? data.resolvedItems : []
+          });
+
+          if (remoteNormalized !== lastSyncedPayloadStr) {
+            const parsed = JSON.parse(remoteNormalized);
+            state.dailyItems = parsed.dailyItems;
+            state.dayToDayItems = parsed.dayToDayItems;
+            state.claimItems = parsed.claimItems;
+            state.sinistroItems = parsed.sinistroItems;
+            state.resolvedItems = parsed.resolvedItems;
+            lastSyncedPayloadStr = remoteNormalized;
+            saveLocalCache();
+            renderAll();
+          }
+        } else if (isInitial) {
+          await saveToCloud();
+        }
+
+        updateSyncBadge("online", "Sincronizado");
+      } catch (err) {
+        if (isInitial) updateSyncBadge("local", "Salvo neste aparelho");
+      }
     }
 
     function attachVaultListener() {
-      if (unsubscribeSnapshot) unsubscribeSnapshot();
-      unsubscribeSnapshot = onSnapshot(
-        getVaultDocRef(),
-        (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            isApplyingRemote = true;
-            if (Array.isArray(data.dailyItems) && data.dailyItems.length > 0) state.dailyItems = data.dailyItems;
-            if (Array.isArray(data.dayToDayItems)) state.dayToDayItems = data.dayToDayItems;
-            if (Array.isArray(data.claimItems)) state.claimItems = data.claimItems;
-            if (Array.isArray(data.sinistroItems)) state.sinistroItems = data.sinistroItems;
-            if (Array.isArray(data.resolvedItems)) state.resolvedItems = data.resolvedItems;
-            saveLocalCache();
-            renderAll();
-            isApplyingRemote = false;
-          } else {
-            saveToCloud();
-          }
-          updateSyncBadge("online", "Sincronizado");
-        },
-        () => {
-          updateSyncBadge("local", "Salvo neste aparelho");
-        }
-      );
+      if (pollIntervalId) clearInterval(pollIntervalId);
+      pullFromCloud(true);
+      pollIntervalId = setInterval(() => {
+        if (!document.hidden) pullFromCloud(false);
+      }, 4000);
     }
 
     async function initCloudSync() {
       loadLocalCache();
+      lastSyncedPayloadStr = serializeAgendaData();
       renderAll();
-
-      try {
-        if (typeof __firebase_config !== "undefined" && __firebase_config) {
-          const cfg = JSON.parse(__firebase_config);
-          const app = initializeApp(cfg);
-          const auth = getAuth(app);
-          db = getFirestore(app);
-          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          isCloudReady = true;
-          attachVaultListener();
-        } else {
-          updateSyncBadge("local", "Salvo neste aparelho");
-        }
-      } catch (err) {
-        updateSyncBadge("local", "Salvo neste aparelho");
-      }
+      attachVaultListener();
     }
 
     // =========================================================================
@@ -1033,7 +978,6 @@
       document.getElementById("badge-sinistro").textContent = String(sinistroCount);
       document.getElementById("badge-resolved").textContent = String(resolvedCount);
 
-      // Estilo das abas
       document.querySelectorAll(".nav-tab").forEach((btn) => {
         const tab = btn.getAttribute("data-tab");
         const isActive = state.activeTab === tab;
@@ -1048,7 +992,6 @@
         }
       });
 
-      // Ajustar layout (2 colunas em "overview", 1 coluna expandida quando focado em uma aba)
       const grid = document.getElementById("sectionsGrid");
       if (state.activeTab === "overview") {
         grid.className = "grid grid-cols-1 lg:grid-cols-2 gap-3 items-start";
@@ -1639,8 +1582,8 @@
 
       if (items.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center">
-            <p class="text-sm font-semibold text-slate-600">Nenhum item resolvido ainda.</p>
+          <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
+            <p class="text-xs font-medium text-slate-400">Nenhum item resolvido ainda.</p>
           </div>
         `;
         return;
@@ -1650,37 +1593,37 @@
         const displayTitle = item.title || item.ref || "Sem título";
         const displayNotes = item.notes || item.desc || "";
         const card = document.createElement("div");
-        card.className = "rounded-2xl border border-slate-200/80 bg-white/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        card.className = "rounded-xl border border-slate-200/80 bg-slate-50/40 p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
 
         card.innerHTML = `
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                 ${escapeHtml(item.sourceLabel || "Agenda")}
               </span>
-              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                 ✓ Resolvido em ${escapeHtml(item.resolvedAt || "")}
               </span>
             </div>
-            <p class="text-sm font-semibold text-slate-500 line-through">${escapeHtml(displayTitle)}</p>
-            ${displayNotes ? `<p class="text-xs text-slate-400 mt-0.5 truncate">${escapeHtml(displayNotes)}</p>` : ""}
+            <p class="text-xs font-semibold text-slate-500 line-through">${escapeHtml(displayTitle)}</p>
+            ${displayNotes ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(displayNotes)}</p>` : ""}
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               data-action="reopen"
-              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-semibold transition cursor-pointer"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-[11px] font-semibold transition cursor-pointer"
             >
               Reabrir
             </button>
             <button
               type="button"
               data-action="delete"
-              class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
               title="Apagar do histórico"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <polyline points="3 6 5 6 21 6"></polyline>
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
               </svg>
@@ -1799,7 +1742,6 @@
     // 7. EVENTOS E INICIALIZAÇÃO
     // =========================================================================
     document.addEventListener("DOMContentLoaded", () => {
-      // Navegação entre abas
       document.querySelectorAll(".nav-tab").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.activeTab = btn.getAttribute("data-tab");
@@ -1807,7 +1749,6 @@
         });
       });
 
-      // Busca rápida
       document.getElementById("globalSearchInput").addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
         renderAll();
@@ -2071,7 +2012,7 @@
         document.getElementById("inputSwitchVaultKey").value = "";
         loadLocalCache();
         renderAll();
-        if (isCloudReady) attachVaultListener();
+        attachVaultListener();
         closeAccount();
         showToast("Aparelho conectado à sua chave!");
       });
@@ -2126,7 +2067,7 @@
         e.target.value = "";
       });
 
-      // Inicia PWA e sincronização na nuvem
+      // Inicia PWA e sincronização na nuvem Cloudflare KV
       registerPwaSupport();
       initCloudSync();
     });
