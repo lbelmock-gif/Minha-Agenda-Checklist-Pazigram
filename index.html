@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Agenda Pazigram" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2693/2693507.png" />
   <title>Minha Agenda & Checklist — Pazigram</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -904,7 +906,7 @@
     }
 
     // =========================================================================
-    // 4. NOTIFICAÇÕES (TOAST), CLIPBOARD E PWA
+    // 4. NOTIFICAÇÕES (TOAST), CLIPBOARD E PWA (SERVICE WORKER)
     // =========================================================================
     let toastTimeout = null;
     function showToast(msg) {
@@ -941,21 +943,9 @@
     }
 
     function registerPwaSupport() {
-      try {
-        const manifest = {
-          name: "Minha Agenda & Checklist — Pazigram",
-          short_name: "Agenda Pazigram",
-          start_url: buildDirectAccessUrl(),
-          display: "standalone",
-          background_color: "#f3f5f8",
-          theme_color: "#1B365D"
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const link = document.createElement("link");
-        link.rel = "manifest";
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (e) {}
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
     }
 
     // =========================================================================
