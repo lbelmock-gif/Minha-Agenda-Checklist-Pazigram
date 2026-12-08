@@ -1000,14 +1000,21 @@
     }
 
     function renderDailySection() {
+      const todayIso = formatDateISO(new Date());
       const container = document.getElementById("dailyListContainer");
       container.innerHTML = "";
-      const todayIso = formatDateISO(new Date());
       const q = state.searchQuery.trim().toLowerCase();
 
-      const filtered = state.dailyItems.filter(
-        (i) => !q || i.title.toLowerCase().includes(q) || (i.note && i.note.toLowerCase().includes(q))
-      );
+      const filtered = state.dailyItems
+        .filter(
+          (i) => !q || i.title.toLowerCase().includes(q) || (i.note && i.note.toLowerCase().includes(q))
+        )
+        .sort((a, b) => {
+          // Itens pendentes no topo; itens "Feito hoje" descem para baixo
+          const aDone = a.doneTodayDate === todayIso ? 1 : 0;
+          const bDone = b.doneTodayDate === todayIso ? 1 : 0;
+          return aDone - bDone;
+        });
 
       const doneCount = state.dailyItems.filter((i) => i.doneTodayDate === todayIso).length;
       const total = state.dailyItems.length;
@@ -1170,6 +1177,28 @@
 
       const refDate = state.dtdMode === "allOpen" ? todayIso : state.selectedDate;
 
+      list.sort((a, b) => {
+        // Pendentes no topo; itens marcados como "Feito hoje" descem para baixo
+        const aDone = isDoneOnDate(a, refDate) ? 1 : 0;
+        const bDone = isDoneOnDate(b, refDate) ? 1 : 0;
+        if (aDone !== bDone) return aDone - bDone;
+
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        if (a.time && b.time) return a.time.localeCompare(b.time);
+        if (a.time) return -1;
+        if (b.time) return 1;
+        return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-200 p-4 text-center">
+            <p class="text-xs text-slate-400">Nenhuma pendência nesta data.</p>
+          </div>
+        `;
+        return;
+      }
+
       list.forEach((item) => {
         const doneToday = isDoneOnDate(item, refDate);
         const doneTime = getDoneTimeOnDate(item, refDate);
@@ -1313,21 +1342,28 @@
     }
 
     function renderCaseSection(type) {
+      const todayIso = formatDateISO(new Date());
       const isClaim = type === "claim";
       const container = document.getElementById(isClaim ? "claimListContainer" : "sinistroListContainer");
-      const sourceArr = isClaim ? state.claimItems : state.sinistroItems;
-      const todayIso = formatDateISO(new Date());
-      const q = state.searchQuery.trim().toLowerCase();
-
       container.innerHTML = "";
+      const q = state.searchQuery.trim().toLowerCase();
+      const sourceArr = isClaim ? state.claimItems : state.sinistroItems;
 
-      const items = sourceArr.filter(
-        (i) =>
-          !q ||
-          i.ref.toLowerCase().includes(q) ||
-          (i.statusText && i.statusText.toLowerCase().includes(q)) ||
-          (i.desc && i.desc.toLowerCase().includes(q))
-      );
+      const items = sourceArr
+        .filter(
+          (i) =>
+            !q ||
+            i.ref.toLowerCase().includes(q) ||
+            (i.statusText && i.statusText.toLowerCase().includes(q)) ||
+            (i.desc && i.desc.toLowerCase().includes(q))
+        )
+        .sort((a, b) => {
+          // Casos pendentes hoje no topo; casos marcados como "Feito hoje" descem para baixo
+          const aDone = isDoneOnDate(a, todayIso) ? 1 : 0;
+          const bDone = isDoneOnDate(b, todayIso) ? 1 : 0;
+          if (aDone !== bDone) return aDone - bDone;
+          return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+        });
 
       if (items.length === 0) {
         container.innerHTML = `
