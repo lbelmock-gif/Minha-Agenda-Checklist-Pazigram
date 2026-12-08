@@ -695,6 +695,325 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
+    // 1. UTILITÁRIOS DE DATA, HORA E FORMATAÇÃO
+    // =========================================================================
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysISO(isoStr, days) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      return formatDateISO(dt);
+    }
+
+    function formatShortDateBR(isoStr) {
+      if (!isoStr || !isoStr.includes("-")) return "";
+      const [, m, d] = isoStr.split("-");
+      return `${d}/${m}`;
+    }
+
+    function formatFullDateBR(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dias = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      return `${dias[dt.getDay()]}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+    }
+
+    function getCurrentTimeHM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function getFormattedNowBR() {
+      return `${formatShortDateBR(formatDateISO(new Date()))} às ${getCurrentTimeHM()}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isDoneOnDate(item, isoDate) {
+      return Boolean(item && item.doneTodayDates && item.doneTodayDates[isoDate]);
+    }
+
+    function getDoneTimeOnDate(item, isoDate) {
+      return (item && item.doneTodayDates && item.doneTodayDates[isoDate]) || "";
+    }
+
+    function getStaleDaysCount(item) {
+      const todayIso = formatDateISO(new Date());
+      let lastIso = item.date || (item.createdAtMs ? formatDateISO(new Date(item.createdAtMs)) : todayIso);
+      if (item.doneTodayDates) {
+        const dates = Object.keys(item.doneTodayDates).sort();
+        if (dates.length > 0 && dates[dates.length - 1] > lastIso) {
+          lastIso = dates[dates.length - 1];
+        }
+      }
+      if (Array.isArray(item.history) && item.history.length > 0) {
+        const lastHistIso = item.history[item.history.length - 1].dateIso;
+        if (lastHistIso && lastHistIso > lastIso) lastIso = lastHistIso;
+      }
+      const [y1, m1, d1] = lastIso.split("-").map(Number);
+      const [y2, m2, d2] = todayIso.split("-").map(Number);
+      const diff = Math.floor((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+      return diff > 0 ? diff : 0;
+    }
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL DA AGENDA
+    // =========================================================================
+    const DEFAULT_DAILY_ITEMS = [
+      { id: "d_1", title: "Cobrar Booking", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_2", title: "Cobrar Pagamento", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_3", title: "Prove", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_4", title: "HD", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_5", title: "Fotos", note: "", doneTodayDate: "", doneTodayTime: "" },
+      { id: "d_6", title: "Produção", note: "", doneTodayDate: "", doneTodayTime: "" }
+    ];
+
+    const state = {
+      activeTab: "overview",
+      searchQuery: "",
+      selectedDate: formatDateISO(new Date()),
+      dtdMode: "day",
+      dailyItems: JSON.parse(JSON.stringify(DEFAULT_DAILY_ITEMS)),
+      dayToDayItems: [],
+      claimItems: [],
+      sinistroItems: [],
+      resolvedItems: []
+    };
+
+    // =========================================================================
+    // 3. CHAVE PRIVADA & PERSISTÊNCIA (LOCAL + NUVEM)
+    // =========================================================================
+    const VAULT_STORAGE_KEY = "pazigram_vault_key_v1";
+    const DATA_CACHE_PREFIX = "pazigram_agenda_data_v2_";
+
+    function generateVaultKey() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      return `PZG-${seg()}-${seg()}`;
+    }
+
+    function resolveVaultKey() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromUrl = (urlParams.get("chave") || "").trim().toUpperCase();
+      if (fromUrl.length >= 6) {
+        try { localStorage.setItem(VAULT_STORAGE_KEY, fromUrl); } catch (e) {}
+        return fromUrl;
+      }
+      try {
+        const stored = localStorage.getItem(VAULT_STORAGE_KEY);
+        if (stored && stored.length >= 6) return stored;
+      } catch (e) {}
+      const created = generateVaultKey();
+      try { localStorage.setItem(VAULT_STORAGE_KEY, created); } catch (e) {}
+      return created;
+    }
+
+    let vaultKey = resolveVaultKey();
+    let db = null;
+    let isCloudReady = false;
+    let unsubscribeSnapshot = null;
+    let isApplyingRemote = false;
+
+    function buildDirectAccessUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("chave", vaultKey);
+      return url.toString();
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(
+          DATA_CACHE_PREFIX + vaultKey,
+          JSON.stringify({
+            dailyItems: state.dailyItems,
+            dayToDayItems: state.dayToDayItems,
+            claimItems: state.claimItems,
+            sinistroItems: state.sinistroItems,
+            resolvedItems: state.resolvedItems
+          })
+        );
+      } catch (e) {}
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(DATA_CACHE_PREFIX + vaultKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.dailyItems = Array.isArray(parsed.dailyItems) && parsed.dailyItems.length > 0
+            ? parsed.dailyItems
+            : JSON.parse(JSON.stringify(DEFAULT_DAILY_ITEMS));
+          state.dayToDayItems = Array.isArray(parsed.dayToDayItems) ? parsed.dayToDayItems : [];
+          state.claimItems = Array.isArray(parsed.claimItems) ? parsed.claimItems : [];
+          state.sinistroItems = Array.isArray(parsed.sinistroItems) ? parsed.sinistroItems : [];
+          state.resolvedItems = Array.isArray(parsed.resolvedItems) ? parsed.resolvedItems : [];
+        } else {
+          state.dailyItems = JSON.parse(JSON.stringify(DEFAULT_DAILY_ITEMS));
+          state.dayToDayItems = [];
+          state.claimItems = [];
+          state.sinistroItems = [];
+          state.resolvedItems = [];
+        }
+      } catch (e) {}
+    }
+
+    function updateSyncBadge(status, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncStatusText");
+      if (!dot || !label) return;
+      label.textContent = text;
+      if (status === "online") {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+      } else {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400";
+      }
+    }
+
+    function getVaultDocRef() {
+      const appId = typeof __app_id !== "undefined" ? __app_id : "pazigram-agenda";
+      return doc(db, "artifacts", appId, "public", "data", "pazigram_agendas", vaultKey);
+    }
+
+    async function saveToCloud() {
+      saveLocalCache();
+      if (!isCloudReady || !db || isApplyingRemote) return;
+      try {
+        await setDoc(
+          getVaultDocRef(),
+          {
+            dailyItems: state.dailyItems,
+            dayToDayItems: state.dayToDayItems,
+            claimItems: state.claimItems,
+            sinistroItems: state.sinistroItems,
+            resolvedItems: state.resolvedItems,
+            updatedAt: Date.now()
+          },
+          { merge: true }
+        );
+      } catch (e) {}
+    }
+
+    function attachVaultListener() {
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      unsubscribeSnapshot = onSnapshot(
+        getVaultDocRef(),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            isApplyingRemote = true;
+            if (Array.isArray(data.dailyItems) && data.dailyItems.length > 0) state.dailyItems = data.dailyItems;
+            if (Array.isArray(data.dayToDayItems)) state.dayToDayItems = data.dayToDayItems;
+            if (Array.isArray(data.claimItems)) state.claimItems = data.claimItems;
+            if (Array.isArray(data.sinistroItems)) state.sinistroItems = data.sinistroItems;
+            if (Array.isArray(data.resolvedItems)) state.resolvedItems = data.resolvedItems;
+            saveLocalCache();
+            renderAll();
+            isApplyingRemote = false;
+          } else {
+            saveToCloud();
+          }
+          updateSyncBadge("online", "Sincronizado");
+        },
+        () => {
+          updateSyncBadge("local", "Salvo neste aparelho");
+        }
+      );
+    }
+
+    async function initCloudSync() {
+      loadLocalCache();
+      renderAll();
+
+      try {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          const cfg = JSON.parse(__firebase_config);
+          const app = initializeApp(cfg);
+          const auth = getAuth(app);
+          db = getFirestore(app);
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          isCloudReady = true;
+          attachVaultListener();
+        } else {
+          updateSyncBadge("local", "Salvo neste aparelho");
+        }
+      } catch (err) {
+        updateSyncBadge("local", "Salvo neste aparelho");
+      }
+    }
+
+    // =========================================================================
+    // 4. NOTIFICAÇÕES (TOAST), CLIPBOARD E PWA
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMessage");
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2600);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+        }
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function registerPwaSupport() {
+      try {
+        const manifest = {
+          name: "Minha Agenda & Checklist — Pazigram",
+          short_name: "Agenda Pazigram",
+          start_url: buildDirectAccessUrl(),
+          display: "standalone",
+          background_color: "#f3f5f8",
+          theme_color: "#1B365D"
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    }
+
+    // =========================================================================
     // 5. RENDERIZAÇÃO DAS VISÕES (COMPACTA)
     // =========================================================================
     function renderTopStatsAndTabs() {
